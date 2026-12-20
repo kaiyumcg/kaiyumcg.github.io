@@ -1,0 +1,509 @@
+/* TVX: PS3-style XMB for TV mode. Positions are in a fixed 1280x800 stage (see tvx.js). */
+.tvx{position:absolute;inset:0;overflow:hidden;outline:none;font-family:'Sora',system-ui,sans-serif;color:#fff;
+  background:linear-gradient(180deg,#3aa0bd 0%,#2f7fbf 32%,#1f50a8 64%,#0c1f5e 100%)}
+:root[data-theme=night] .tvx{background:linear-gradient(180deg,#1d3f73 0%,#142d5c 34%,#0b1b40 66%,#040a1c 100%)}
+
+/* Background: the selected project's loop, full screen, under a light shade so the menu stays readable. */
+.tvx-bg{position:absolute;inset:0;opacity:0;transition:opacity .6s ease}
+.tvx-bg.on{opacity:1}
+.tvx-bgi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.7) brightness(.55) blur(1px)}
+.tvx-bgshade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,10,26,.84),rgba(4,10,26,.42) 46%,rgba(4,10,26,.62)),linear-gradient(180deg,rgba(4,10,26,.25),rgba(4,10,26,.1) 40%,rgba(4,10,26,.45))}
+
+/* Wave: a canvas ribbon (tvx.js startWave) */
+.tvx-amb{position:absolute;inset:0;pointer-events:none;transition:opacity .5s}
+.tvx-bg.on~.tvx-amb{opacity:.45}
+.tvx-wavec{position:absolute;inset:0;width:100%;height:100%;filter:blur(1px)}
+
+/* Stage */
+.tvx-stage{position:absolute;left:50%;top:50%;width:1280px;height:800px;transform:translate(-50%,-50%);transform-origin:center center}
+
+/* Category row (y=236; selected at x=300, the rest 108px apart) */
+.tvx-cat{position:absolute;top:242px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:9px;cursor:pointer;
+  transition:left .44s cubic-bezier(.22,1,.36,1),top .44s cubic-bezier(.22,1,.36,1),opacity .34s}
+.tvx-cbox{width:46px;height:46px;display:flex;align-items:center;justify-content:center;color:#f2f8ff;transition:width .3s,height .3s,filter .3s}
+.tvx-cbox svg{width:84%;height:84%}
+.tvx-cat span{font-size:11px;font-weight:400;white-space:nowrap;opacity:0;transition:opacity .25s}
+.tvx-cat.on .tvx-cbox{width:64px;height:64px;filter:drop-shadow(0 0 8px rgba(255,255,255,.75)) drop-shadow(0 0 18px rgba(200,235,255,.45))}
+.tvx-cat.on span{opacity:1;font-weight:600;font-size:12px}
+.tvx-cat.mini .tvx-cbox{width:40px;height:40px;filter:none}
+.tvx-cat.mini span{opacity:0}
+
+/* Item list (selected row fixed at y=330) */
+.tvx-list{position:absolute;inset:0;-webkit-mask-image:linear-gradient(180deg,transparent 30px,#000 120px,#000 680px,transparent 770px);mask-image:linear-gradient(180deg,transparent 30px,#000 120px,#000 680px,transparent 770px);transform-origin:346px 388px}
+.tvx-row{position:absolute;transform:translateY(-50%);display:flex;align-items:center;gap:14px;width:820px;cursor:pointer;
+  transition:top .3s cubic-bezier(.22,1,.36,1),left .44s cubic-bezier(.22,1,.36,1),opacity .25s}
+.tvx-list.still .tvx-row{transition:none}
+.tvx-slot{min-width:96px;display:flex;justify-content:center;flex:none}
+.tvx-ibox{position:relative;width:44px;height:44px;flex:none;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#f2f8ff;overflow:hidden;
+  transition:width .3s cubic-bezier(.22,1,.36,1),height .3s cubic-bezier(.22,1,.36,1),box-shadow .3s,filter .3s}
+.tvx-ibox svg{width:78%;height:78%}
+.tvx-ibox img{width:100%;height:100%;object-fit:cover}
+.tvx-ibox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
+/* Glyph icons glow through a filter on the glyph; the box must not clip it (that clipping showed as a square). */
+.tvx-row:not(.has-thumb) .tvx-ibox{overflow:visible}
+.tvx-row.on .tvx-ibox{width:60px;height:60px}
+.tvx-row.on:not(.has-thumb) .tvx-ibox svg{filter:drop-shadow(0 0 4px rgba(255,255,255,.8)) drop-shadow(0 0 10px rgba(200,235,255,.5))}
+.tvx-row.has-thumb .tvx-ibox{box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.tvx-row.has-thumb.on .tvx-ibox{width:84px;height:84px;border-radius:12px;filter:none;
+  box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 18px rgba(255,255,255,.55),0 0 40px rgba(200,235,255,.35);animation:tvx-pulse 2.6s ease-in-out infinite}
+/* The selected game's loop plays in its thumbnail, at the loop's own shape. */
+/* Sizes match BIG_WIDE / BIG_TALL in tvx.js. The box grows as soon as the game is selected; the loop fades in when ready. */
+.tvx-row.has-thumb.on.big .tvx-ibox{width:322px;height:181px;border-radius:10px}
+.tvx-row.has-thumb.on.big.btall .tvx-ibox{width:161px;height:287px}
+.tvx-row.big .tvx-ibox img{object-fit:cover}
+/* Keep the playing loop and its glow clear of the title and of the category label above it. */
+.tvx-row.big .tvx-txt{margin-left:18px}
+.tvx-row.vid .tvx-ibox video{opacity:1}
+.tvx-txt{min-width:0;flex:1}
+.tvx-t{font-size:17px;line-height:1.15;font-weight:300;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvx-row.on .tvx-t{font-weight:600;font-size:20px;text-shadow:0 0 8px rgba(255,255,255,.85),0 0 20px rgba(200,235,255,.6);animation:tvx-glowt 2.6s ease-in-out infinite}
+@keyframes tvx-glowt{0%,100%{text-shadow:0 0 6px rgba(255,255,255,.7),0 0 16px rgba(200,235,255,.45)}50%{text-shadow:0 0 10px rgba(255,255,255,.95),0 0 26px rgba(200,235,255,.75)}}
+@keyframes tvx-pulse{0%,100%{box-shadow:0 0 0 2px rgba(255,255,255,.8),0 0 14px rgba(255,255,255,.45),0 0 32px rgba(200,235,255,.25)}50%{box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 22px rgba(255,255,255,.7),0 0 48px rgba(200,235,255,.45)}}
+.tvx-chev{font-weight:300;font-size:14px;opacity:.6;margin-left:8px}
+.tvx-s{font-size:11px;line-height:1.4;color:rgba(255,255,255,.82);margin-top:5px;max-width:640px;max-height:0;opacity:0;overflow:hidden;transition:opacity .2s}
+.tvx-row.on .tvx-s{max-height:46px;opacity:1}
+/* Category switch: rows are placed first, then fade in (no sideways fly-in). Drill in: pop. Back out: drop from below. */
+.tvx-list.a-fade{opacity:0}.tvx-list.t-fade{opacity:1;transition:opacity .22s ease}
+.tvx-list.a-pop{opacity:0;transform:scale(.9)}.tvx-list.t-pop{opacity:1;transform:scale(1);transition:transform .42s cubic-bezier(.34,1.62,.5,1),opacity .14s}
+.tvx-list.a-drop{opacity:0;transform:translateY(26px)}.tvx-list.t-drop{opacity:1;transform:translateY(0);transition:transform .42s cubic-bezier(.32,1.45,.6,1),opacity .2s}
+
+/* Drilled lineage: current folder at (282,330), connector above it, static back arrow at (328,330) */
+.tvx-lineage{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s}
+.tvx-lineage.on{opacity:1}
+.tvx-fold{position:absolute;left:326px;top:388px;transform:translate(-50%,-50%);width:50px;height:50px;border-radius:13px;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;color:#fff;background:rgba(255,255,255,.18);box-shadow:0 0 18px rgba(190,230,255,.6)}
+.tvx-fold svg{width:60%;height:60%}.tvx-fold img{width:100%;height:100%;object-fit:cover}
+.tvx-conn{position:absolute;left:326px;top:345px;width:2px;height:14px;transform:translateX(-50%);background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.12))}
+.tvx-arrow{position:absolute;left:372px;top:388px;transform:translate(-50%,-50%);font-size:19px;font-weight:300}
+
+/* Information screen, like a PS3 prompt: the menu goes, the wave stays, two full-width rules frame it,
+   the thumbnail and facts sit centred on the left, the text scrolls on the right, button hints sit under the lower rule. */
+.tvx-detail{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .3s}
+.tvx.detail-on .tvx-detail{opacity:1;pointer-events:auto}
+.tvx.detail-on .tvx-cats,.tvx.detail-on .tvx-list,.tvx.detail-on .tvx-lineage{opacity:0;transition:opacity .25s}
+.tvx-rule{position:absolute;left:-2000px;right:-2000px;height:1px;background:rgba(255,255,255,.6);box-shadow:0 0 6px rgba(255,255,255,.25)}
+.tvx-rule.t{top:128px}.tvx-rule.b{top:704px}
+.tvx-dthumb{position:absolute;left:56px;top:146px;width:320px;bottom:114px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;
+  transform:translateY(10px);transition:transform .42s cubic-bezier(.22,1,.36,1)}
+.tvx.detail-on .tvx-dthumb,.tvx.detail-on .tvx-dbody{transform:none}
+.tvx-dthumb .th{max-width:100%;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.08);box-shadow:0 14px 34px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.25)}
+.tvx-dthumb .th img,.tvx-dthumb .th video{display:block;max-width:320px;max-height:330px;width:auto;height:auto;object-fit:contain}
+.tvx-dthumb .th.ic{display:flex;align-items:center;justify-content:center;width:200px;aspect-ratio:1;color:#eaf6ff}
+.tvx-dthumb .th.ic svg{width:42%;height:42%}
+.tvx-dthumb .facts{font-size:12px;line-height:1.55;color:rgba(255,255,255,.88);text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.tvx-dthumb .facts b{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6);font-weight:600;margin-top:6px}
+.tvx-dthumb .lk{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:4px}
+.tvx-dthumb .lk a{color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.55);border-radius:4px;padding:5px 12px;font-size:11px;text-decoration:none}
+.tvx-dfoot{position:absolute;left:0;right:0;top:720px;display:flex;justify-content:center;gap:64px}
+.tvx-fb{background:none;border:0;color:#fff;font:400 13px/1 'Sora',sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.tvx-fb i{font-style:normal;font-size:15px}
+i.tri{color:#7fe0a0}
+.tvx-dbody{position:absolute;left:424px;right:36px;top:140px;bottom:108px;overflow:auto;padding:8px 18px 30px 0;transform:translateY(10px);transition:transform .42s cubic-bezier(.22,1,.36,1);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.4) transparent;
+  -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 40px),transparent)}
+.tvx-dbody h2{font-weight:300;font-size:40px;line-height:1.08;margin:0 0 8px;text-shadow:0 2px 16px rgba(0,0,0,.45)}
+.tvx-dbody .rl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#bfe6ff;margin:4px 0}
+.tvx-dbody .imp{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#9ff0c8;margin:4px 0 10px}
+.tvx-dbody p{font-size:16.5px;line-height:1.62;max-width:760px;color:rgba(255,255,255,.92);margin:12px 0}
+.tvx-dbody strong{font-weight:600}
+.tvx-dbody .pts{display:grid;grid-template-columns:1fr 1fr;gap:8px 36px;margin:18px 0}
+.tvx-dbody .pts h4{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.65);margin:10px 0 4px;font-weight:600}
+.tvx-dbody .pts ul{margin:0;padding-left:16px;font-size:14.5px;line-height:1.55}
+.tvx-dbody .tg{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.tvx-dbody .tg span{font-size:11px;border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:4px 10px;color:rgba(255,255,255,.88)}
+.tvx-dbody .arch{display:flex;flex-direction:column;gap:6px;margin:14px 0}
+.tvx-dbody .arch .ly{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.07)}
+.tvx-dbody .arch b{font-size:12px}.tvx-dbody .arch span{display:inline-block;font-size:11px;margin:0 10px 2px 0;color:rgba(255,255,255,.85)}
+.tvx-dbody .sh3{display:flex;gap:14px;overflow-x:auto;margin-top:12px;padding:10px 10px 14px}
+.tvx-dbody .sh3 img,.tvx-dbody .sh3 video{height:240px;border-radius:10px;flex:none;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.tvx-dbody .sh3.land img,.tvx-dbody .sh3.land video{height:180px}
+.tvx-dbody .vids{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;padding:10px}
+.tvx-dbody .vids video,.tvx-dbody .vids iframe{border:0;border-radius:10px;background:#000;max-width:100%}
+.tvx-dbody .vids .wide{width:520px;aspect-ratio:16/9;height:auto}.tvx-dbody .vids .tall{height:380px;width:auto;aspect-ratio:9/16}
+.tvx-dbody .list{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.tvx-dbody .list div{font-size:14px}.tvx-dbody .list small{display:block;font-size:11px;color:rgba(255,255,255,.7)}
+
+/* One-line controls hint (bottom right) */
+.tvx-hint{position:absolute;right:34px;bottom:22px;display:flex;gap:16px;font:400 11px/1 'Sora',sans-serif;color:rgba(255,255,255,.72);pointer-events:none}
+.tvx-hint i{font-style:normal;color:#fff;margin-right:5px}
+@media (max-width:900px){.tvx-hint{display:none}}
+@media (prefers-reduced-motion:reduce){.tvx *{animation:none!important;transition:none!important}}
+/* Behind an open detail the loop dims further so the text stays easy to read. */
+.tvx.detail-on .tvx-bg.on{opacity:.12}
+.tvx.detail-on .tvx-hint{opacity:0}
+
+/* PS3 date and time box, top right */
+.tvx-clock{position:absolute;top:max(64px,7%);right:-2px;width:25%;height:max(38px,4.6%);display:flex;align-items:center;justify-content:center;gap:.7em;
+  font:400 clamp(15px,2.3vh,30px)/1 'Sora',sans-serif;letter-spacing:.03em;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.45);pointer-events:none;
+  border:1.5px solid rgba(255,255,255,.6);border-right:0;border-radius:.45em 0 0 .45em;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(0,0,0,.22))}
+.tvx-clock i{font-style:normal;font-size:1.05em;opacity:.9}
+
+/* △ Options: chip at bottom right, side panel on the right */
+.tvx-ochip{position:absolute;right:2.2%;bottom:max(52px,6.5%);font:500 clamp(11px,1.45vh,18px)/1 'Sora',sans-serif;color:#fff;padding:.45em .9em;border-radius:4px;
+  background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.4);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s}
+.tvx-ochip.on{opacity:1;pointer-events:auto}
+.tvx-ochip i{font-style:normal}
+.tvx-opts{position:absolute;top:0;bottom:0;right:0;width:30%;min-width:260px;display:flex;align-items:center;padding-left:2.6%;
+  font:400 clamp(13px,1.9vh,24px)/1.2 'Sora',sans-serif;background:linear-gradient(90deg,rgba(8,14,32,.5),rgba(8,14,32,.84));
+  border-left:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transform:translateX(102%);transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.tvx.opts-on .tvx-opts{transform:none}
+.tvx.opts-on .tvx-ochip{opacity:0}
+.tvx-olist{display:flex;flex-direction:column;gap:.15em;width:88%}
+.tvx-olist div{padding:.55em .8em;color:rgba(255,255,255,.72);cursor:pointer;border-radius:3px}
+.tvx-olist div.on{color:#fff;font-weight:600;text-shadow:0 0 8px rgba(255,255,255,.8),0 0 18px rgba(200,235,255,.5);background:linear-gradient(90deg,rgba(255,255,255,.16),rgba(255,255,255,0))}
+
+/* Email prompt (PS3 full-screen prompt style) */
+.tvx-mail{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .3s}
+.tvx.mail-on .tvx-mail{opacity:1;pointer-events:auto}
+.tvx.mail-on .tvx-cats,.tvx.mail-on .tvx-list,.tvx.mail-on .tvx-lineage{opacity:0;transition:opacity .25s;pointer-events:none}
+.tvx.mail-on .tvx-hint,.tvx.mail-on .tvx-ochip,.tvx.mail-on .tvx-bg.on{opacity:0}
+.tvx-mhead{position:absolute;left:200px;top:150px;font-weight:300;font-size:30px;text-shadow:0 2px 14px rgba(0,0,0,.4)}
+.tvx-mf{position:absolute;left:200px;right:200px;display:grid;grid-template-columns:110px 1fr;align-items:center;gap:20px}
+.tvx-mail .tvx-mf:nth-of-type(1){top:214px}.tvx-mail .tvx-mf:nth-of-type(2){top:272px}.tvx-mail .tvx-mf:nth-of-type(3){top:332px}
+.tvx-mf>span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+.tvx-mfb{align-items:start}.tvx-mfb>span{padding-top:12px}
+.tvx-mf input,.tvx-mf textarea{font:400 17px/1.45 'Sora',sans-serif;color:#fff;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.35);border-radius:4px;
+  padding:9px 14px;outline:none;width:100%;box-sizing:border-box;transition:border-color .2s,box-shadow .2s}
+.tvx-mf textarea{height:236px;resize:none}
+.tvx-mf input:focus,.tvx-mf textarea:focus{border-color:#fff;box-shadow:0 0 0 1px #fff,0 0 18px rgba(255,255,255,.45)}
+.tvx-mf input[readonly]{background:none;border-color:transparent;padding-left:0;box-shadow:none}
+.tvx-mbtns{position:absolute;left:330px;top:604px;display:flex;align-items:center;gap:18px}
+.tvx-mbtn{font:500 14px/1 'Sora',sans-serif;color:#1c2330;background:linear-gradient(180deg,#fafafa,#c9cdd3);border:1px solid rgba(255,255,255,.9);border-radius:4px;
+  padding:10px 30px;cursor:pointer;outline:none;transition:box-shadow .2s}
+.tvx-mbtn:focus{box-shadow:0 0 0 2px #fff,0 0 18px rgba(255,255,255,.85)}
+.tvx-mnote{font-size:13px;color:rgba(255,255,255,.9);margin-left:8px}
+
+/* Information screen: tags in their own column on the right */
+.tvx-dtags{position:absolute;right:30px;top:150px;width:196px;bottom:118px;overflow:auto;opacity:0;transition:opacity .3s;scrollbar-width:none}
+.tvx.detail-on.has-tags .tvx-dtags{opacity:1}
+.tvx.has-tags .tvx-dbody{right:250px}
+.tvx-dtags .tg{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0;padding-left:18px;border-left:1px solid rgba(255,255,255,.3)}
+.tvx-dtags .tg::before{content:'Tags';font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6);font-weight:600;margin-bottom:2px}
+.tvx-dtags .tg span{font-size:12px;line-height:1.3;border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:5px 11px;color:rgba(255,255,255,.9)}
+/* The item the D-pad has highlighted */
+.tvx-dbody .tvx-sel,.tvx-dbody a.vid.tvx-sel{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 26px rgba(255,255,255,.75)}
+.tvx-dthumb .lk a.tvx-sel{background:#fff;color:#14203a;box-shadow:0 0 18px rgba(255,255,255,.8)}
+/* Full-screen viewer for a screenshot or video */
+.tvx-view{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5vh;
+  background:rgba(3,7,18,.93);opacity:0;pointer-events:none;transition:opacity .25s}
+.tvx.view-on .tvx-view{opacity:1;pointer-events:auto}
+.tvx-vbox{display:flex;align-items:center;justify-content:center;max-width:88vw;height:80vh}
+.tvx-vbox img,.tvx-vbox video{max-width:88vw;max-height:80vh;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.tvx-vbox iframe{width:min(88vw,142vh);aspect-ratio:16/9;border:0;border-radius:8px}
+.tvx-vfoot{display:flex;gap:5vw;font:400 clamp(12px,1.6vh,20px)/1 'Sora',sans-serif;color:rgba(255,255,255,.85)}
+.tvx-vfoot i{font-style:normal;color:#fff;margin-right:.5em}
+
+/* Information screen readability (owner, 2026-12-19): the white wave behind no longer runs through the text.
+   The wave softens and darkens, and the text and the tags each sit on their own dark glass panel. */
+.tvx-amb{transition:opacity .5s,filter .45s}
+.tvx.detail-on .tvx-amb{filter:blur(7px) brightness(.55) saturate(.8);opacity:.7}
+.tvx-dbody,.tvx-dtags{background:rgba(5,12,34,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.12);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.tvx-dbody{padding:20px 26px 30px 28px}
+.tvx-dtags{padding:18px 16px;width:200px;right:26px;top:140px;bottom:108px}
+.tvx-dtags .tg{border-left:0;padding-left:0}
+.tvx.has-tags .tvx-dbody{right:244px}
+/* A studio logo as the information-screen picture (Arclite, Hamba) */
+.tvx-dthumb .th.logo{display:flex;align-items:center;justify-content:center;width:200px;aspect-ratio:1;background:#fff}
+.tvx-dthumb .th.logo img{max-width:86%;max-height:86%}
+
+/* ---- Round 7 (owner, 2026-12-19) ---- */
+/* Smooth PS3 title glow. The title used to clip its own glow into a box (overflow:hidden for the ellipsis);
+   padding gives the glow room inside the clip, and the glow breathes slowly. */
+.tvx-row.on .tvx-t{padding:10px 16px;margin:-10px -16px;
+  text-shadow:0 0 6px rgba(255,255,255,.75),0 0 18px rgba(205,235,255,.5);animation:tvx-glowt2 3.2s ease-in-out infinite}
+@keyframes tvx-glowt2{0%,100%{text-shadow:0 0 5px rgba(255,255,255,.65),0 0 14px rgba(205,235,255,.35),0 0 28px rgba(205,235,255,.12)}
+  50%{text-shadow:0 0 8px rgba(255,255,255,.95),0 0 22px rgba(205,235,255,.65),0 0 42px rgba(205,235,255,.3)}}
+/* The game cover behind the menu: dimmer, with a vignette, so it no longer fights the icons. */
+.tvx-bgi{filter:saturate(.6) brightness(.4) blur(2px)}
+.tvx-bgshade{background:radial-gradient(ellipse 75% 70% at 50% 48%,rgba(4,10,26,.25) 0%,rgba(4,10,26,.6) 62%,rgba(3,7,18,.94) 100%),
+  linear-gradient(90deg,rgba(4,10,26,.55),rgba(4,10,26,.15) 46%,rgba(4,10,26,.4))}
+/* Grow from the small icon into the big thumbnail: a little slower and softer than other moves. */
+.tvx-row.has-thumb.on .tvx-ibox{transition:width .48s cubic-bezier(.2,.9,.25,1),height .48s cubic-bezier(.2,.9,.25,1),border-radius .48s,box-shadow .3s}
+.tvx-row{transition:top .48s cubic-bezier(.2,.9,.25,1),left .44s cubic-bezier(.22,1,.36,1),opacity .25s}
+/* The web / TV switch hint glows; it only shows for a gamepad (L3 + R3 or LS + RS). */
+.tvx-hmode{color:#fff;animation:tvx-hglow 2.8s ease-in-out infinite}
+.tvx-hmode i{text-shadow:0 0 6px rgba(255,255,255,.9),0 0 14px rgba(160,220,255,.7)}
+@keyframes tvx-hglow{0%,100%{text-shadow:0 0 4px rgba(255,255,255,.5),0 0 10px rgba(160,220,255,.35)}50%{text-shadow:0 0 8px rgba(255,255,255,.95),0 0 20px rgba(160,220,255,.75)}}
+.tvx[data-input="kbd"] .tvx-hmode,.tvx[data-input="remote"] .tvx-hmode{display:none}
+/* Information screen, round 7: tags move to the left beside the picture, on a soft faded panel; the text gets the width. */
+.tvx-dthumb{left:36px;width:292px}
+.tvx-dthumb .th img,.tvx-dthumb .th video{max-width:292px}
+.tvx-dbody{left:356px;right:30px}
+.tvx.has-tags .tvx-dbody{left:548px;right:30px}
+.tvx-dtags{left:348px;right:auto;width:180px;top:140px;bottom:108px;padding:18px 14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 70%,rgba(255,255,255,0));
+  border:0;border-left:1px solid rgba(255,255,255,.14);border-radius:0 14px 14px 0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.tvx-dtags .tg span{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.22)}
+/* Screenshots and videos: four to a row, then the next row. */
+.tvx-dbody .sh3,.tvx-dbody .vids{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;overflow:visible;margin-top:12px;padding:8px 6px 10px}
+.tvx-dbody .sh3 img,.tvx-dbody .sh3 video,.tvx-dbody .sh3.land img,.tvx-dbody .sh3.land video{width:100%;height:auto;border-radius:8px}
+.tvx-dbody .vids .wide,.tvx-dbody .vids .tall{width:100%;height:auto;max-width:none}
+.tvx-dbody .vids .tall{aspect-ratio:9/16}.tvx-dbody .vids .wide{aspect-ratio:16/9}
+.tvx-dbody a.vid img{width:100%;height:auto}
+.tvx-bgi{filter:saturate(.55) brightness(.34) blur(2px)}
+
+/* ---- Round 8 (owner, 2026-12-19) ---- */
+/* Journey: an animated dotted line between workplaces, the arrow pointing up to the next job. */
+.tvx-link{position:absolute;width:12px;transform:translateX(-50%);pointer-events:none;animation:tvx-linkin .45s .25s both}
+.tvx-link::before{content:'';position:absolute;left:50%;top:7px;bottom:0;width:2px;transform:translateX(-50%);
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.85) 0 3px,transparent 3px 8px);background-size:2px 8px;animation:tvx-flow 1.1s linear infinite}
+.tvx-link::after{content:'';position:absolute;left:50%;top:0;transform:translateX(-50%);border:5px solid transparent;border-top:0;border-bottom:7px solid rgba(255,255,255,.9);
+  filter:drop-shadow(0 0 4px rgba(200,235,255,.8))}
+@keyframes tvx-flow{from{background-position:0 0}to{background-position:0 -8px}}
+@keyframes tvx-linkin{from{opacity:0}to{opacity:1}}
+/* Clock: the seconds fade in as they change. */
+.tvx-csec{opacity:.8}
+.tvx-csec.t{animation:tvx-sec .6s ease-out}
+@keyframes tvx-sec{from{opacity:.15;filter:blur(1.5px)}to{opacity:.8;filter:none}}
+/* Top bar reached from the menu with ▲ (TV remotes): the chosen button glows. */
+.tv-top .tv-btn.tvx-topsel{background:rgba(255,255,255,.22);border-color:#fff;box-shadow:0 0 0 1px #fff,0 0 16px rgba(255,255,255,.7),0 0 34px rgba(160,220,255,.45)}
+.tvx.top-on .tvx-row.on .tvx-t{animation:none;text-shadow:none;opacity:.75}
+
+/* ---- Round 9 (owner, 2026-12-19) ---- */
+/* Faster glow on the selected item. */
+.tvx-row.on .tvx-t{animation-duration:1.9s}
+.tvx-row.has-thumb.on .tvx-ibox{animation-duration:1.7s}
+.tvx-row.on:not(.has-thumb) .tvx-ibox svg{animation:tvx-gsvg 1.9s ease-in-out infinite}
+@keyframes tvx-gsvg{0%,100%{filter:drop-shadow(0 0 3px rgba(255,255,255,.6)) drop-shadow(0 0 8px rgba(200,235,255,.35))}50%{filter:drop-shadow(0 0 6px rgba(255,255,255,.95)) drop-shadow(0 0 16px rgba(200,235,255,.65))}}
+/* Background behind an information screen: a little dimmer again (~15%). */
+.tvx.detail-on .tvx-amb{filter:blur(7px) brightness(.46) saturate(.75);opacity:.62}
+/* The information screen uses the whole width: the left part moves left, the text panel runs to the right edge and fades out there. */
+.tvx-dthumb{left:calc(30px - var(--mx,0px))}
+.tvx-dtags{left:calc(338px - var(--mx,0px))}
+.tvx-dbody{left:calc(340px - var(--mx,0px));right:calc(0px - var(--mx,0px));padding-right:calc(70px + var(--mx,0px) * .25)}
+.tvx.has-tags .tvx-dbody{left:calc(536px - var(--mx,0px));right:calc(0px - var(--mx,0px))}
+.tvx-dbody{background:linear-gradient(90deg,rgba(5,12,34,.56) 0%,rgba(5,12,34,.5) 72%,rgba(5,12,34,.18) 90%,rgba(5,12,34,0) 100%);
+  border:0;border-left:1px solid rgba(255,255,255,.14);border-radius:16px 0 0 16px;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* Sleek scrollbar: thin, translucent, rounded. */
+.tvx-dbody{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.32) transparent}
+.tvx-dbody::-webkit-scrollbar{width:6px}
+.tvx-dbody::-webkit-scrollbar-track{background:transparent}
+.tvx-dbody::-webkit-scrollbar-thumb{background:rgba(255,255,255,.3);border-radius:6px}
+.tvx-dbody::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.5)}
+
+/* ---- Round 10 (owner, 2026-12-19) ---- */
+/* Clock: the seconds simply change, no fade. */
+.tvx-csec{opacity:1}.tvx-csec.t{animation:none}
+/* Top bar: read-only status labels in TV mode; switching lives in Profile. */
+.tv-layer .tv-top .tv-btn{pointer-events:none;cursor:default;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.28);color:rgba(255,255,255,.78)}
+/* Footer ▲ ▼ hint: a label, not a button. */
+.tvx-fud{pointer-events:none}
+/* Confirm box (PS3 style): a dimmed screen, a centred band, Yes / No. */
+.tvx-cfm{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;
+  background:radial-gradient(ellipse at center,rgba(4,10,30,.55),rgba(2,6,20,.82))}
+.tvx.cfm-on .tvx-cfm{opacity:1;pointer-events:auto}
+.tvx-cbox2{width:100%;padding:34px 0 30px;text-align:center;border-top:1px solid rgba(255,255,255,.55);border-bottom:1px solid rgba(255,255,255,.55);
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.08) 20%,rgba(255,255,255,.08) 80%,rgba(255,255,255,0));transform:scale(.97);transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.tvx.cfm-on .tvx-cbox2{transform:none}
+.tvx-cq{font-size:26px;font-weight:300;letter-spacing:.01em;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.tvx-csub{font-size:13px;color:rgba(255,255,255,.72);margin-top:8px}
+.tvx-cbtns{display:flex;justify-content:center;gap:22px;margin-top:22px}
+.tvx-cbtns button{min-width:128px;padding:10px 0;border-radius:6px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08);color:#fff;font:500 15px/1 'Sora',sans-serif;cursor:pointer;transition:all .2s}
+.tvx-cbtns button.on{background:#fff;color:#14203a;border-color:#fff;box-shadow:0 0 22px rgba(255,255,255,.75)}
+/* Profile screen: the photo in a soft, faded ring (like the web page); wider tags so each fits on one line. */
+.tvx-dthumb .th.ring{width:200px;height:200px;border-radius:50%;overflow:visible;background:radial-gradient(circle at 50% 38%,rgba(120,190,255,.35),rgba(20,40,90,.4) 70%);
+  box-shadow:0 0 0 2px rgba(255,255,255,.55),0 0 0 9px rgba(255,255,255,.08),0 0 44px rgba(150,210,255,.45);margin:4px auto 6px}
+.tvx-dthumb .th.ring img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;border-radius:50%;
+  -webkit-mask:radial-gradient(circle,#000 62%,transparent 71%);mask:radial-gradient(circle,#000 62%,transparent 71%)}
+.tvx[data-dk="me"] .tvx-dtags{width:236px}
+.tvx[data-dk="me"].has-tags .tvx-dbody{left:calc(592px - var(--mx,0px))}
+.tvx-dtags .tg span{white-space:nowrap}
+.tvx-dthumb .facts{text-align:center}
+.tvx-dthumb .facts b{margin-top:10px}
+.tvx-dbody p.lead{font-size:18px;line-height:1.55}
+/* Profile: the three pillars as cards */
+.tvx-dbody .pcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:22px 0 6px;max-width:1100px}
+.tvx-dbody .pc{padding:16px 16px 12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+.tvx-dbody .pci svg{width:30px;height:30px;fill:none;stroke:#cfeaff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tvx-dbody .pc h4{font-size:17px;font-weight:600;margin:8px 0 4px}
+.tvx-dbody .pc p{font-size:13.5px;line-height:1.5;margin:0 0 8px;color:rgba(255,255,255,.85)}
+.tvx-dbody .pc ul{margin:0;padding-left:16px;font-size:12.5px;line-height:1.55;color:rgba(255,255,255,.75)}
+/* Design / Build / Lead screens */
+.tvx-dthumb .th.ic.pil{width:200px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;
+  background:radial-gradient(circle at 50% 40%,rgba(140,205,255,.28),rgba(20,40,90,.35) 72%);box-shadow:0 0 0 2px rgba(255,255,255,.5),0 0 40px rgba(150,210,255,.4)}
+.tvx-dthumb .th.ic.pil svg{width:92px;height:92px}
+.tvx-dbody h4.cap{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.62);font-weight:600;margin:22px 0 10px}
+.tvx-dbody .ptiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:900px}
+.tvx-dbody .ptiles div{padding:14px 16px 14px 40px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);font-size:15px;line-height:1.45;position:relative}
+.tvx-dbody .ptiles div::before{content:'';position:absolute;left:16px;top:20px;width:9px;height:9px;border-radius:50%;background:#bfe6ff;box-shadow:0 0 10px rgba(191,230,255,.8)}
+/* Journey company screen: logo(s), two side by side with a diagonal divider; the note highlighted. */
+.tvx-dthumb .th.jlogos{display:flex;align-items:center;justify-content:center;gap:0;width:236px;height:150px;background:#fff;border-radius:10px;padding:0 10px}
+.tvx-dthumb .th.jlogos span{flex:1;display:flex;align-items:center;justify-content:center;height:100%}
+.tvx-dthumb .th.jlogos img{max-width:88%;max-height:70%;object-fit:contain}
+.tvx-dthumb .th.jlogos.n1{width:180px;height:180px}
+.tvx-dthumb .th.jlogos i{width:2px;height:62%;background:linear-gradient(#c9d3e6,#7f8fb0);transform:rotate(18deg);border-radius:2px;flex:none}
+.tvx-dbody .note{display:inline-block;margin:12px 0 2px;padding:9px 14px 9px 36px;border-radius:8px;position:relative;font-size:14.5px;
+  background:linear-gradient(90deg,rgba(255,214,120,.22),rgba(255,214,120,.06));border:1px solid rgba(255,214,120,.55);color:#fff3d6}
+.tvx-dbody .note::before{content:'i';position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;border-radius:50%;background:#ffd679;color:#14203a;font:700 11px/16px 'Sora',sans-serif;text-align:center}
+/* Journey list: a company logo sits on white like the Tech logos */
+.tvx-row.is-logo .tvx-ibox img{background:#fff;object-fit:contain;padding:6px;box-sizing:border-box}
+/* Journey arrows: a bright cyan so they read as motion against the gold wave */
+.tvx-link::before{background:repeating-linear-gradient(180deg,rgba(120,230,255,.95) 0 3px,transparent 3px 8px);background-size:2px 8px}
+.tvx-link::after{border-bottom-color:#7fe6ff;filter:drop-shadow(0 0 5px rgba(110,225,255,.95))}
+/* The menu fades back while the confirm box is up, so nothing shows through. */
+.tvx-list,.tvx-cats{transition:opacity .25s}
+.tvx.cfm-on .tvx-list,.tvx.cfm-on .tvx-cats{opacity:.12}
+.tvx-cbox2{background:linear-gradient(90deg,rgba(8,18,48,.35),rgba(8,18,48,.78) 20%,rgba(8,18,48,.78) 80%,rgba(8,18,48,.35))}
+.tvx-dtags .tg span{white-space:normal}
+.tvx[data-dk="me"] .tvx-dtags .tg span{white-space:nowrap}
+/* Section note (Prototypes: a hand-picked selection), at the right of the open section. */
+.tvx-cnote{position:absolute;left:930px;top:360px;width:280px;padding:14px 16px;border-radius:12px;font-size:13px;line-height:1.5;color:rgba(255,255,255,.82);
+  background:rgba(5,12,34,.32);border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  opacity:0;transform:translateX(10px);transition:opacity .35s,transform .35s;pointer-events:none}
+.tvx-cnote.on{opacity:1;transform:none}
+.tvx-cnote b{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#bfe6ff;font-weight:600;margin-bottom:4px}
+.tvx.detail-on .tvx-cnote{opacity:0}
+.tvx-cnote{left:1000px;top:258px;width:250px}
+/* Journey logos: each logo on its own tile (white, dark, or filling it); a slanted divider between two names of one company. */
+.tvx-dthumb .th.jlogos{background:transparent;box-shadow:none;width:260px;height:auto;padding:0;gap:10px;overflow:visible}
+.tvx-dthumb .th.jlogos.n1{width:180px;height:auto}
+.tvx-dthumb .th.jlogos span{flex:1;aspect-ratio:1;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.3)}
+.tvx-dthumb .th.jlogos span.lt{background:#fff}
+.tvx-dthumb .th.jlogos span.dk{background:#0d1530}
+.tvx-dthumb .th.jlogos span.fill img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}
+.tvx-dthumb .th.jlogos span:not(.fill) img{max-width:82%;max-height:82%;object-fit:contain}
+.tvx-dthumb .th.jlogos i{width:2px;height:90px;background:linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,.85),rgba(255,255,255,.1));transform:rotate(20deg)}
+.tvx-dbody .note img{height:22px;vertical-align:middle;margin:-3px 8px 0 0;background:#fff;border-radius:4px;padding:2px 4px}
+.tvx-dbody .note:has(img){padding-left:12px}.tvx-dbody .note:has(img)::before{display:none}
+
+/* ---- Round 11 (owner, 2026-12-19) ---- */
+/* Options: the chip is the one place; the legend line no longer repeats it. Footer buttons never keep a focus ring. */
+.tvx-dfoot .tvx-fb:focus,.tvx-dfoot .tvx-fb:focus-visible{outline:none;box-shadow:none}
+/* Held ◀ ▶: rows jump instead of sliding, so the list does not seem to scroll. */
+.tvx.rapid .tvx-row,.tvx.rapid .tvx-cat,.tvx.rapid .tvx-link{transition:none!important}
+/* Game background: comes in later and more slowly, and ~10% dimmer, so the wave on blue shows first. */
+.tvx-bg{transition:opacity 1.1s ease}
+.tvx-bgi{filter:saturate(.5) brightness(.28) blur(2px)}
+/* Journey logos: a light see-through folder for wide logos; square company icons shown as they are, with a soft glow. */
+.tvx-row.logo-fold .tvx-ibox img,.tvx-fold.logo-fold img{background:transparent;padding:0}
+.tvx-row.logo-fold .tvx-ibox,.tvx-fold.logo-fold{position:relative;overflow:visible;background:transparent!important;box-shadow:none!important;border:0!important}
+.tvx-row.logo-fold .tvx-ibox::before,.tvx-fold.logo-fold::before{content:'';position:absolute;inset:8% 2% 4% 2%;border-radius:10%;
+  background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.1));border:1px solid rgba(255,255,255,.45);
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);box-shadow:0 6px 20px rgba(0,0,0,.25),0 0 22px rgba(170,220,255,.25)}
+.tvx-row.logo-fold .tvx-ibox::after,.tvx-fold.logo-fold::after{content:'';position:absolute;left:2%;top:0;width:40%;height:16%;border-radius:6px 10px 0 0;
+  background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);border-bottom:0}
+.tvx-row.logo-fold .tvx-ibox img,.tvx-fold.logo-fold img{position:relative;z-index:1;width:72%!important;height:62%!important;margin:22% 14% 0;object-fit:contain!important;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35))}
+.tvx-row.logo-sq .tvx-ibox img,.tvx-fold.logo-sq img{background:transparent;padding:0;object-fit:cover;border-radius:12%}
+.tvx-row.logo-sq .tvx-ibox,.tvx-fold.logo-sq{background:transparent!important;box-shadow:0 0 18px rgba(150,210,255,.35)!important}
+/* Role path: role chips joined by a moving dotted arrow */
+.tvx-dbody .rpath{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0 6px}
+.tvx-dbody .rpath span{padding:7px 14px;border-radius:20px;font-size:13px;letter-spacing:.02em;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.88)}
+.tvx-dbody .rpath span.last{background:rgba(127,230,255,.16);border-color:rgba(127,230,255,.7);color:#fff;box-shadow:0 0 16px rgba(127,230,255,.35)}
+.tvx-dbody .rpath em{font-style:normal;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#14203a;background:#7fe6ff;border-radius:10px;padding:3px 8px;font-weight:700}
+.tvx-dbody .rpath .ra{position:relative;width:54px;height:12px;display:inline-block}
+.tvx-dbody .rpath .ra::before{content:'';position:absolute;left:0;right:8px;top:5px;height:2px;background:repeating-linear-gradient(90deg,rgba(127,230,255,.95) 0 3px,transparent 3px 8px);background-size:8px 2px;animation:tvx-flowx 1s linear infinite}
+.tvx-dbody .rpath .ra::after{content:'';position:absolute;right:0;top:1px;border:5px solid transparent;border-right:0;border-left:8px solid #7fe6ff;filter:drop-shadow(0 0 4px rgba(110,225,255,.9))}
+@keyframes tvx-flowx{from{background-position:0 0}to{background-position:8px 0}}
+/* What I did: glowing highlight cards */
+.tvx-dbody .didg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;max-width:1100px}
+.tvx-dbody .didg div{padding:13px 16px;border-radius:10px;font-size:14.5px;line-height:1.4;color:#fff;
+  background:linear-gradient(135deg,rgba(127,230,255,.16),rgba(255,255,255,.05));border:1px solid rgba(127,230,255,.42);box-shadow:0 0 18px rgba(127,230,255,.16),inset 0 0 14px rgba(127,230,255,.08)}
+/* Key projects at a company */
+.tvx-dbody .kproj{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;max-width:1100px}
+.tvx-dbody .kproj div{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14)}
+.tvx-dbody .kproj img,.tvx-dbody .kproj i{width:40px;height:40px;border-radius:9px;object-fit:cover;flex:none;background:rgba(255,255,255,.1)}
+.tvx-dbody .kproj span{font-size:12px;line-height:1.35;color:rgba(255,255,255,.7)}
+.tvx-dbody .kproj b{display:block;font-size:14px;color:#fff;font-weight:600}
+/* Project screen: "My role" in a glowing panel */
+.tvx-dbody .rolebox{display:inline-block;margin:6px 0 4px;padding:10px 16px;border-radius:10px;font-size:14.5px;line-height:1.5;max-width:900px;color:#fff;
+  background:linear-gradient(135deg,rgba(127,230,255,.16),rgba(255,255,255,.04));border:1px solid rgba(127,230,255,.45);box-shadow:0 0 20px rgba(127,230,255,.18)}
+.tvx-dbody .rolebox b{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#7fe6ff;margin-bottom:2px}
+/* Design / Build / Lead: the fuller lists as chips under each heading */
+.tvx-dbody .pgrp{margin-top:6px}
+.tvx-dbody .pchips{display:flex;flex-wrap:wrap;gap:8px;max-width:1100px}
+.tvx-dbody .pchips span{padding:7px 13px;border-radius:18px;font-size:13.5px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22)}
+/* Tags on one line everywhere: a wider column, chips never wrap */
+.tvx-dtags{width:226px}
+.tvx.has-tags .tvx-dbody{left:calc(582px - var(--mx,0px))}
+.tvx-dtags .tg span,.tvx-dtags .tg span{white-space:nowrap!important}
+.tvx[data-dk="me"] .tvx-dtags{width:236px}
+/* Secret message: bottom-left hint, and the full-screen reader */
+.tvx-sechint{position:absolute;left:30px;bottom:22px;font-size:12px;color:rgba(255,255,255,.75);letter-spacing:.02em;transition:opacity .4s}
+.tvx-sechint i{font-style:normal;font-weight:700;color:#fff;padding:2px 7px;border-radius:5px;border:1px solid rgba(255,255,255,.5);margin:0 3px;text-shadow:0 0 8px rgba(255,255,255,.8);
+  animation:tvx-sglow 2.2s ease-in-out infinite}
+@keyframes tvx-sglow{0%,100%{box-shadow:0 0 4px rgba(190,230,255,.3)}50%{box-shadow:0 0 14px rgba(190,230,255,.8)}}
+.tvx.secret-open .tvx-sechint,.tvx.detail-on .tvx-sechint{opacity:0;pointer-events:none}
+.tvx-cfm.one [data-v="0"]{display:none}
+.tvx-secv{position:absolute;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .5s;
+  background:radial-gradient(ellipse at center,rgba(4,12,30,.78),rgba(1,3,10,.96))}
+.tvx.sec-on .tvx-secv{opacity:1;pointer-events:auto}
+.tvx-secin{text-align:center;max-width:1000px;padding:0 40px}
+.tvx-seccap{font:600 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.3em;text-transform:uppercase;color:#7fe6ff;opacity:.8;margin-bottom:26px}
+.tvx-secmsg{font-size:38px;font-weight:300;line-height:1.35;min-height:52px}
+.tvx-secsub{font-size:19px;color:rgba(255,255,255,.8);margin-top:16px;min-height:28px}
+.tvx-secv .g{display:inline-block;min-width:.5em;font-family:'Segoe UI Historic','Noto Sans Egyptian Hieroglyphs','Segoe UI Symbol',sans-serif;color:#7fe6ff;text-shadow:0 0 10px rgba(127,230,255,.9);transition:color .25s}
+.tvx-secv .g.ok{font-family:inherit;color:#fff;text-shadow:0 0 12px rgba(255,236,190,.55)}
+.tvx-secfoot{margin-top:40px;font-size:12px;color:rgba(255,255,255,.6)}
+.tvx-secfoot i{font-style:normal;padding:2px 7px;border:1px solid rgba(255,255,255,.4);border-radius:5px;margin-right:6px}
+.tvx.sec-on .tvx-list,.tvx.sec-on .tvx-cats,.tvx.sec-on .tvx-ochip,.tvx.sec-on .tvx-hint{opacity:0}
+.tvx-dbody .kproj i{display:flex;align-items:center;justify-content:center}.tvx-dbody .kproj i svg{width:24px;height:24px;fill:none;stroke:#cfeaff;stroke-width:1.6}
+/* Round 13: the secret hint shows only while a controller is in use (a keyboard cannot unlock it). */
+.tvx:not([data-input="ps"]):not([data-input="xbox"]) .tvx-sechint{display:none}
+
+/* ---- Round 13 (owner, 2026-12-19) ---- */
+/* Journey: bigger logos inside the glass folder; a soft light halo so dark logo text reads on blue */
+.tvx-row.logo-fold .tvx-ibox img,.tvx-fold.logo-fold img{width:88%!important;height:72%!important;margin:20% 6% 0!important;
+  filter:drop-shadow(0 0 2px rgba(255,255,255,.95)) drop-shadow(0 0 6px rgba(255,255,255,.55))!important}
+/* Tech stacks: the bare cut-out logo with a soft glow, no tile and no folder (like the Hamba item) */
+.tvx-row.logo-bare .tvx-ibox{background:transparent!important;box-shadow:none!important;border:0!important;overflow:visible}
+.tvx-row.logo-bare .tvx-ibox img{background:transparent!important;padding:0!important;object-fit:contain!important;
+  filter:drop-shadow(0 0 2px rgba(255,255,255,.9)) drop-shadow(0 0 10px rgba(160,215,255,.6))}
+/* Web view: the L2 + R2 hint for a controller, a clickable button for keyboard / mouse, nothing for a TV remote or a smart TV */
+.tvx-hint .tvx-webk,.tvx-webb{display:none}
+.tvx[data-input="ps"] .tvx-hint .tvx-webk,.tvx[data-input="xbox"] .tvx-hint .tvx-webk{display:inline}
+.tvx[data-input="kbd"] .tvx-webb,.tvx:not([data-input]) .tvx-webb{display:inline-block}
+.tvx.no-web .tvx-hint .tvx-webk,.tvx.no-web .tvx-webb{display:none!important}
+.tvx-webb{pointer-events:auto;cursor:pointer;font:500 clamp(11px,1.45vh,18px)/1 'Sora',sans-serif;color:#fff;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.4);
+  border-radius:4px;padding:.45em .9em;transition:background .2s,box-shadow .2s,opacity .25s}
+.tvx-webb:hover,.tvx-webb:focus-visible{background:rgba(255,255,255,.22);box-shadow:0 0 12px rgba(160,215,255,.6);outline:none}
+.tvx-row.logo-fold .tvx-ibox img,.tvx-fold.logo-fold img{width:90%!important;height:64%!important;margin:24% 5% 0!important}
+
+/* ---- Round 14 (owner, 2026-12-20) ---- */
+/* Journey: no folder; the bare cut-out logo with a soft glow, like the Hamba item in Tech (also the folded icon inside a company) */
+.tvx-fold.logo-bare{background:transparent!important;box-shadow:none!important;border:0!important;overflow:visible}
+.tvx-fold.logo-bare img{background:transparent!important;padding:0!important;object-fit:contain!important;filter:drop-shadow(0 0 2px rgba(255,255,255,.9)) drop-shadow(0 0 8px rgba(160,215,255,.6))}
+/* Section change: cross-fade in place */
+.tvx-list.tvx-ghost{pointer-events:none;opacity:1;transition:opacity .25s ease-out}
+.tvx-list.tvx-ghost.go{opacity:0}
+.tvx-list.tvx-ghost *{transition:none!important;animation:none!important}
+.tvx-list.a-fade{opacity:0}.tvx-list.t-fade{opacity:1;transition:opacity .25s ease-out}
+/* Secret reader: fixed letter cells (no vertical jumping), links when done */
+.tvx-secmsg,.tvx-secsub{line-height:1.4}
+.tvx-secv .g{display:inline-block;width:.62em;height:1.4em;line-height:1.4em;vertical-align:top;overflow:hidden;text-align:center}
+.tvx-secv .sp{display:inline-block;width:.3em}
+.tvx-seclinks{display:flex;justify-content:center;gap:14px;margin-top:34px;opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s;pointer-events:none}
+.tvx-secv.done .tvx-seclinks{opacity:1;transform:none}
+/* the handle buttons take clicks only while the reader is open: a child with pointer-events:auto stays clickable under an invisible parent (hidden-link bug, 2026-12-20) */
+.tvx.sec-on .tvx-secv.done .tvx-seclinks{pointer-events:auto}
+.tvx:not(.sec-on) .tvx-secv *{pointer-events:none!important}
+.tvx-seclinks a{display:flex;align-items:center;gap:9px;padding:10px 18px;border-radius:10px;color:#fff;text-decoration:none;font-size:14px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.3);transition:background .2s,box-shadow .2s,border-color .2s}
+.tvx-seclinks a svg{width:18px;height:18px;fill:currentColor}
+.tvx-seclinks a.on,.tvx-seclinks a:hover{background:rgba(127,230,255,.16);border-color:rgba(127,230,255,.85);box-shadow:0 0 16px rgba(127,230,255,.45)}
+.tvx-secfoot span{margin:0 10px}
+
+.tvx-secv .g{width:auto;min-width:0}
+.tvx-secv .g.ok{overflow:visible}
+/* Round 15: "Hold ✕ to speed up" while decrypting */
+.tvx-secfast{margin-top:26px;font-size:13px;color:rgba(255,255,255,.65);transition:opacity .3s}
+.tvx-secfast i{font-style:normal;color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:5px;padding:1px 6px;margin:0 3px}
+.tvx-secv.done .tvx-secfast{opacity:0;height:0;margin:0;overflow:hidden}
+.tvx-secv{user-select:none}
+
+/* ---- PS3 tweens (owner's recording, 2026-12-20): every step settles in ~3 frames (100-160 ms), fast start, soft stop ---- */
+.tvx-cat{transition:left .16s cubic-bezier(.2,.8,.25,1),top .16s cubic-bezier(.2,.8,.25,1),opacity .14s ease-out}
+.tvx-cbox{transition:width .14s cubic-bezier(.2,.8,.25,1),height .14s cubic-bezier(.2,.8,.25,1),filter .14s}
+.tvx-cat span{transition:opacity .12s}
+.tvx-row{transition:top .14s cubic-bezier(.2,.8,.25,1),left .16s cubic-bezier(.2,.8,.25,1),opacity .14s ease-out}
+.tvx-row .tvx-ibox{transition:width .14s cubic-bezier(.2,.8,.25,1),height .14s cubic-bezier(.2,.8,.25,1)}
+.tvx-t{transition:font-size .14s cubic-bezier(.2,.8,.25,1)}
+.tvx-s{transition:opacity .12s ease-out}
+.tvx-list.tvx-ghost{transition:opacity .13s ease-out}
+.tvx-list.a-fade{opacity:0}.tvx-list.t-fade{opacity:1;transition:opacity .13s ease-out}
+/* the selected game's thumbnail still grows slowly after a pause (that is not a navigation step) */
+.tvx-row.has-thumb.on .tvx-ibox{transition:width .48s cubic-bezier(.2,.9,.25,1),height .48s cubic-bezier(.2,.9,.25,1),border-radius .48s,box-shadow .3s}
+
+/* Options chip and Web view button share one row at the bottom right (owner, 2026-12-20) */
+.tvx-cbar{position:absolute;right:2.2%;bottom:max(52px,6.5%);display:flex;align-items:center;gap:10px;pointer-events:none}
+.tvx-cbar .tvx-ochip{position:static}
+.tvx.opts-on .tvx-webb,.tvx.mail-on .tvx-webb,.tvx.sec-on .tvx-webb,.tvx.detail-on .tvx-webb{opacity:0;pointer-events:none}

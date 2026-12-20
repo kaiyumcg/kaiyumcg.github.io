@@ -1,0 +1,84 @@
+/* TV-mode layer (same look for every template, based on the ZincOS XMB). */
+.tv-layer{position:fixed;inset:0;z-index:1000;display:none;font-family:'Sora',system-ui,sans-serif;color:#fff;
+  background:linear-gradient(170deg,#3ba4c9,#2a6fdb 55%,#173b8c)}
+:root[data-theme=night] .tv-layer{background:linear-gradient(170deg,#13204a,#0c1636 55%,#05091a)}
+:root[data-mode=tv] .tv-layer{display:block}
+.tv-waves{position:absolute;left:0;right:0;bottom:14%;width:100%;height:42%;opacity:.35;pointer-events:none}
+.tv-top{position:absolute;top:20px;left:28px;right:28px;display:flex;align-items:center;gap:10px;z-index:2}
+.tv-top b{font-size:18px;font-weight:700;margin-right:auto}
+.tv-btn{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;border-radius:30px;padding:7px 14px;font:500 12px/1 ui-monospace,Menlo,monospace;cursor:pointer}
+.tv-xmb.xmb:focus-visible{box-shadow:none}
+.tv-xmb{position:absolute;inset:0;--xmb-anchor-x:.34;--xmb-cats-y:.24;--xmb-sel-dy:96}
+@media (max-width:700px){.tv-xmb{--xmb-anchor-x:.27;--xmb-cats-y:.2;--xmb-cat-w:86;--xmb-row-h:52;--xmb-sel-dy:88;--xmb-fold:104}
+  .tv-xmb .xmb-item .xmb-t{font-size:17px}.tv-xmb .xmb-hint{font-size:10px}}
+/* Controls legend, bottom right. */
+.tv-legend{position:absolute;right:28px;bottom:24px;z-index:2;max-width:500px;padding:14px 16px;border-radius:14px;
+  background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px);
+  font:400 12px/1.5 'Spline Sans Mono',ui-monospace,Menlo,monospace;color:rgba(255,255,255,.92)}
+.tv-legend-h{font:600 11px/1 'Sora',sans-serif;letter-spacing:2px;text-transform:uppercase;opacity:.75;margin-bottom:8px}
+.tv-row{display:flex;gap:12px;padding:3px 0}
+.tv-dev{flex:0 0 104px;opacity:.7}
+.tv-legend i{font-style:normal;display:inline-block;min-width:20px;text-align:center;padding:0 5px;margin:0 2px;border-radius:5px;
+  border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.1);font-size:11px;line-height:17px}
+@media (max-width:900px){.tv-legend{display:none}}
+/* With 13 sections, the labels of the sections beside the selected one overlapped: only the selected one shows its name (2026-12-19). */
+.tv-xmb .xmb-cat .xmb-lbl{transition:opacity .25s}
+.tv-xmb .xmb-cat:not(.on) .xmb-lbl{opacity:0}
+.xmb-item.xmb-far{opacity:0!important;pointer-events:none}
+.tv-xmb{--xmb-bottom-pad:190}
+@media (max-width:900px){.tv-xmb{--xmb-bottom-pad:0}}
+/* Round 11: the top-right is plain read-only status in TV mode (theme and view), not buttons. */
+.tv-stat{font:500 12px/1 ui-monospace,Menlo,monospace;color:rgba(255,255,255,.72);padding:6px 4px;letter-spacing:.02em;
+  background:none;border:0;border-radius:6px;cursor:pointer;transition:color .2s,background .2s}
+.tv-stat:hover{color:#fff;background:rgba(255,255,255,.12)}
+.tv-stat:focus{outline:none}
+.tv-stat+.tv-stat{margin-left:6px;padding-left:12px;border-left:1px solid rgba(255,255,255,.28)}
+/* Round 12: the PS3-style boot block under the name, top left */
+.tv-who{margin-right:auto;display:flex;flex-direction:column;gap:5px}
+.tv-who b{font-size:18px;font-weight:700}
+.tv-boot{font:500 11px/1.35 ui-monospace,Menlo,monospace;color:rgba(255,255,255,.72)}
+.tv-boot i{font-style:normal;color:#7fe6ff;margin-right:5px;text-shadow:0 0 6px rgba(127,230,255,.8)}
+.tv-boot .k{font-size:12.5px;color:#fff;opacity:0;animation:tv-bootin .4s .1s forwards}
+.tv-boot .ch{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:3px;font-size:10px;color:rgba(255,255,255,.6)}
+.tv-boot .ch span{opacity:0;animation:tv-bootin .35s var(--d) forwards}
+.tv-boot .fw{margin-top:3px;font-size:10px;letter-spacing:.06em;color:rgba(255,255,255,.55);opacity:0;animation:tv-bootin .4s 1.6s forwards}
+@keyframes tv-bootin{from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:none}}
+.tv-top{align-items:flex-start}
+.tv-boot .fw{animation-delay:.5s}
+/* Round 14: in the web view, L2 + R2 asks to switch to TV mode in a TV-style box */
+.tv-ask{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;background:rgba(3,10,28,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:tv-askin .2s ease-out}
+.tv-ask .band{width:100%;padding:34px 12vw 30px;background:linear-gradient(180deg,rgba(10,30,70,.92),rgba(6,18,46,.96));border-top:1px solid rgba(255,255,255,.35);border-bottom:1px solid rgba(255,255,255,.35);color:#fff;font-family:'Sora',system-ui,sans-serif}
+.tv-ask h3{margin:0 0 8px;font-size:26px;font-weight:400}
+.tv-ask p{margin:0 0 20px;font-size:15px;color:rgba(255,255,255,.78);max-width:760px}
+.tv-ask .bt{display:flex;gap:14px}
+.tv-ask button{font:inherit;font-size:15px;min-width:130px;padding:10px 18px;border-radius:8px;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.35);cursor:pointer}
+.tv-ask button.on,.tv-ask button:hover{background:rgba(127,230,255,.18);border-color:rgba(127,230,255,.85);box-shadow:0 0 16px rgba(127,230,255,.45)}
+.tv-ask .hint{margin-top:16px;font-size:12px;color:rgba(255,255,255,.6)}
+.tv-ask .hint i{font-style:normal;color:#fff;margin:0 4px 0 10px}.tv-ask .hint i:first-child{margin-left:0}
+@keyframes tv-askin{from{opacity:0}to{opacity:1}}
+/* the prompt is a modal dialog now: fill the screen, no default dialog box */
+dialog.tv-ask{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;color:inherit}
+dialog.tv-ask[open]{display:flex}
+dialog.tv-ask::backdrop{background:transparent}
+/* the prompt sits above everything and the whole page behind it is blurred (owner, 2026-12-20) */
+dialog.tv-ask{background:rgba(3,10,28,.45);-webkit-backdrop-filter:blur(10px) saturate(.8);backdrop-filter:blur(10px) saturate(.8)}
+
+/* TV mode: nothing of the web page under the TV view can be hovered or clicked (hidden-link fix, 2026-12-20) */
+:root[data-mode=tv] body > *:not(.tv-layer):not(.tv-ask):not(script){pointer-events:none!important}
+
+/* PS3-style boot (owner, 2026-12-20): only the background and the wave show, the name fades in and out, then the XMB fades in. */
+/* Placed like the PS3 boot logo (owner, 2026-12-20): on the middle line, a little right of center. The name is large,
+   light and glowing; "Portfolio" sits right-aligned under it in a different, smaller face. */
+.tv-splash{position:absolute;inset:0;z-index:60;pointer-events:none;opacity:0;transition:opacity .9s ease}
+.tv-splash>div{position:absolute;right:13%;text-align:right}
+.tv-splash .n{top:50%;transform:translateY(-62%) scale(.985);transform-origin:right center;
+  font:200 clamp(34px,4.9vw,92px)/1 'Sora',system-ui,sans-serif;letter-spacing:.015em;color:#fff;white-space:nowrap;
+  text-shadow:0 0 6px rgba(255,255,255,.75),0 0 22px rgba(190,225,255,.6),0 0 60px rgba(120,180,255,.45);transition:transform 3.2s ease-out}
+.tv-splash .p{top:50%;margin-top:clamp(26px,3vw,58px);font:italic 400 clamp(17px,1.75vw,34px)/1 Georgia,'Times New Roman',serif;
+  letter-spacing:.22em;color:rgba(255,255,255,.82);text-shadow:0 0 12px rgba(190,225,255,.45);padding-right:.1em}
+.tv-layer.boot-name .tv-splash{opacity:1}
+.tv-layer.boot-name .tv-splash .n{transform:translateY(-62%) scale(1)}
+.tv-layer.boot-out .tv-splash{opacity:0;transition-duration:.8s}
+/* everything but the background and the wave waits, then fades in when the boot ends */
+.tv-layer .tv-top,.tv-layer .tvx>:not(.tvx-bg):not(.tvx-amb){transition:opacity .9s ease}
+.tv-layer.boot .tv-top,.tv-layer.boot .tvx>:not(.tvx-bg):not(.tvx-amb){opacity:0!important;transition:none}

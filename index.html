@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kaiyum Rumman · Game Product Designer &amp; Director</title>
+<script>
+// Device routing (owner, 2026-12-20): a TV or a game console gets the console menu (tv.js), a PC gets this web page,
+// and a phone goes to the phone page. ?mode=web or ?mode=tv keeps this page (for testing); the phone page never sends back.
+(function(){try{var u=navigator.userAgent,q=location.search;
+  if(/[?&]mode=(web|tv)/.test(q)||window.self!==window.top)return;
+  if(/SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|HbbTV|BRAVIA|AFT[A-Z]|CrKey|GoogleTV|Android TV|Roku|VIDAA|Viera|AQUOS|PlayStation|Xbox|Nintendo/i.test(u))return;
+  var coarse=matchMedia('(pointer: coarse)').matches,small=Math.min(screen.width,screen.height)<600;
+  if((coarse&&small)||(/iPhone|iPod|Android.+Mobile|Mobile.+Firefox|Windows Phone/i.test(u)&&small))location.replace('phone/a.html'+location.hash);
+}catch(e){}})();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/xmb.css?v=2"><link rel="stylesheet" href="shared/tv.css?v=16"><link rel="stylesheet" href="shared/tvx.css?v=37">
+<style>
+:root{--bg:#f5f3ee;--fg:#1b1a17;--mute:#77726a;--line:#1b1a171f;--card:#fffdf8;--acc:#9a7b3f;--now:#2f8a5a;--soft:#9a7b3f14}
+:root[data-theme=night]{--bg:#0b0b0d;--fg:#ece7dc;--mute:#8f897d;--line:#ece7dc1c;--card:#131315;--acc:#cfae6a;--now:#5cc98a;--soft:#cfae6a12}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:Inter,sans-serif;font-weight:300;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.w{max-width:1180px;margin:0 auto;padding:0 40px}
+.serif{font-family:'Cormorant Garamond',serif}
+.cap{font:500 11px Inter;letter-spacing:4px;text-transform:uppercase}
+
+/* Header */
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .3s}
+header.sc{border-bottom-color:var(--line)}
+.hb{display:flex;align-items:center;gap:26px;height:70px}
+.mark{font-family:'Cormorant Garamond';font-size:22px;font-weight:500;letter-spacing:7px;margin-right:auto;white-space:nowrap}
+@media (max-width:1320px){.mark small{display:none}}
+.mark small{font:400 11px Inter;letter-spacing:2px;color:var(--mute);margin-left:14px;text-transform:none}
+nav{display:flex;gap:6px}
+/* Narrower PC windows (owner's clip work, 2026-12-20): the Day / TV buttons must never be pushed off-screen.
+   The section links tighten first, then scroll sideways (no scrollbar, a soft fade at the right edge). */
+.hb>.mark,.hb>.ctl{flex:none}
+nav{min-width:0;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+#hdr .w{max-width:1320px}
+/* Fade the links' right edge only while they really overflow (set by a tiny script below) */
+/* When the links don't fit, the tagline beside the name steps aside first (owner, 2026-12-21: links after "What I bring" were fading out) */
+#hdr.tight .mark small{display:none}
+#hdr.tight .hb{gap:16px}
+nav.ov{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:22px}
+@media (max-width:1340px){.hb{gap:16px}nav a{padding:8px 9px;letter-spacing:1.1px}.mark{letter-spacing:5px}
+}
+nav a{white-space:nowrap;font:500 10px Inter;letter-spacing:1.6px;text-transform:uppercase;color:var(--fg);padding:8px 12px;border:1px solid var(--line);border-radius:17px;background:var(--card);transition:border-color .2s,background .2s,color .2s}
+nav a:hover{border-color:var(--acc);background:var(--soft)}
+nav a.on{border-color:var(--acc);color:var(--acc)}
+@media (max-width:1500px){.mark small{display:none}}
+/* Owner (voice, 2026-12-21): keep the "Game Product Designer & Director" line. It now sits under the name,
+   so it takes little width and the menu links still fit. Only if they still overflow does it step aside (#hdr.tight). */
+.mark{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05}
+.mark small{display:block;margin:4px 0 0;font:400 9px Inter;letter-spacing:.9px;line-height:1.25;white-space:normal;max-width:122px}
+#hdr.tight .mark small{display:none}
+.ctl{display:flex;gap:8px}
+.ctl button{display:inline-flex;align-items:center;gap:8px;height:34px;font:500 11px Inter;letter-spacing:2px;text-transform:uppercase;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:17px;padding:0 14px;cursor:pointer;transition:border-color .2s,background .2s}
+.ctl button:hover{border-color:var(--acc);background:var(--soft)}
+.ctl svg{width:20px;height:16px;display:block}
+
+/* Hero: jotted down (from 07) with the pillars tagline (from 08) */
+.heroline{padding-top:64px;padding-bottom:22px;border-bottom:1px solid var(--line);display:flex;align-items:center;flex-wrap:wrap;row-gap:10px}
+.heroline span{letter-spacing:4px;white-space:nowrap;display:inline-flex;align-items:center}
+.heroline span+span::before{content:"";width:7px;height:7px;transform:rotate(45deg);background:var(--acc);margin:0 22px;flex:none}
+.hero{display:grid;grid-template-columns:1.15fr 1fr;gap:64px;align-items:end;padding:40px 0 44px}
+.pre{color:var(--acc)}
+h1{font-family:'Cormorant Garamond';font-weight:400;font-size:104px;line-height:.92;letter-spacing:-1.5px;margin-top:16px}
+h1 em{font-style:italic;font-weight:300;color:var(--acc)}
+.lead{font-size:18px;line-height:1.6;margin-top:24px;max-width:540px}
+.lead b{display:block;font-family:'Cormorant Garamond';font-style:italic;font-weight:500;font-size:30px;color:var(--acc);margin-bottom:6px}
+.lead span{color:var(--mute)}
+.own{position:fixed;left:18px;bottom:18px;z-index:30;background:var(--bg);font:500 10px Inter;letter-spacing:2px;text-transform:uppercase;color:var(--now);border:1px dashed var(--now);border-radius:14px;padding:6px 10px;white-space:nowrap}
+.wr{font-size:12px;color:var(--mute);margin-top:18px;line-height:1.9}
+.wr .cap{font-size:9px;color:var(--mute);margin-right:8px}
+.nowl{display:inline-flex;align-items:center;gap:10px;margin-top:24px;padding:8px 14px 8px 12px;border:1px solid var(--line);border-radius:20px;background:var(--card);font-size:13px;white-space:nowrap;color:var(--fg)}
+.nowl b{font:600 10px Inter;letter-spacing:3px;text-transform:uppercase;color:var(--now)}
+.nowl em{font-style:normal;color:var(--mute)}
+.nowl i{width:7px;height:7px;border-radius:50%;background:var(--now);box-shadow:0 0 0 4px color-mix(in srgb,var(--now) 22%,transparent);animation:pulse 2.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--now) 6%,transparent)}}
+.jobs{display:grid;gap:10px;align-self:center;align-content:center}
+.job{display:grid;grid-template-columns:132px 1fr;gap:16px;align-items:start;padding:16px 20px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.job b{font-family:'Cormorant Garamond';font-weight:600;font-size:22px;color:var(--acc)}
+.job p{font-size:14px;line-height:1.55;color:var(--fg)}
+.job small{display:block;font-size:11px;letter-spacing:1px;color:var(--mute);margin-top:6px}
+.job p.jl{font-size:15px}
+.job details{margin-top:6px}
+.job summary{cursor:pointer;list-style:none;font:500 10px Inter;letter-spacing:2px;text-transform:uppercase;color:var(--acc);display:inline-flex;align-items:center;gap:6px}
+.job summary::-webkit-details-marker{display:none}
+.job summary::after{content:"+";font-size:13px;line-height:1}
+.job details[open] summary::after{content:"−"}
+.job details p{font-size:13px;color:var(--mute);margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stats div{padding:22px 0;text-align:center;border-right:1px solid var(--line)}
+.stats div:last-child{border-right:0}
+.stats b{display:block;font-family:'Cormorant Garamond';font-size:40px;font-weight:400;line-height:1}
+.stats span{display:block;margin-top:8px;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--mute)}
+.stats .big b{color:var(--acc)}
+
+/* Section heads */
+.sh{display:flex;justify-content:space-between;align-items:baseline;margin:96px 0 26px}
+.sh h2{font-family:'Cormorant Garamond';font-weight:400;font-size:44px;letter-spacing:-.5px}
+.sh h2 em{font-style:italic;color:var(--mute);font-weight:300}
+.sh .r{font-size:12px;color:var(--mute)}
+
+/* What brings you here? */
+.who{display:flex;flex-wrap:wrap;gap:8px}
+.who button{font:400 13px Inter;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px 15px;white-space:nowrap;cursor:pointer;transition:all .2s}
+.who button:hover{border-color:var(--acc)}
+.who button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.panel{display:grid;grid-template-columns:1.25fr 1fr;gap:56px;margin-top:22px;padding:40px 44px;background:var(--card);border:1px solid var(--line);border-radius:18px;position:relative;overflow:hidden}
+.panel::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--acc)}
+.panel .k{color:var(--acc)}
+.panel h3{font-family:'Cormorant Garamond';font-weight:400;font-size:40px;line-height:1.08;margin-top:12px}
+.panel p{font-size:15px;line-height:1.75;color:var(--mute);margin-top:14px;max-width:560px}
+.panel .go{display:inline-block;margin-top:20px;font-size:12px;letter-spacing:2px;text-transform:uppercase;border-bottom:1px solid var(--acc);padding-bottom:3px}
+.bring .cap{color:var(--mute);font-size:10px}
+.bring ul{list-style:none;margin-top:12px}
+.bring li{font-size:15px;padding:11px 0;border-bottom:1px dashed var(--line);display:flex;gap:12px;align-items:baseline}
+.bring li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--acc);transform:translateY(-2px)}
+.bring .mt{margin-top:22px}
+.bring .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.bring .chips span{font-size:12px;border:1px solid var(--line);border-radius:12px;padding:4px 10px}
+.panel.fade{animation:fade .45s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Selected work (strip from 08) */
+.sel{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.sel .it{border-top:3px solid var(--c);padding-top:16px;animation:fade .45s ease both}
+.sel .it .sw{height:132px;border-radius:10px;background:linear-gradient(140deg,var(--c),color-mix(in srgb,var(--c) 12%,var(--bg)));margin-bottom:16px;position:relative;overflow:hidden}
+.sel .it .sw span{position:absolute;left:10px;bottom:10px;font:600 10px Inter;letter-spacing:1.6px;text-transform:uppercase;color:#fff;background:rgba(10,10,14,.72);padding:5px 9px;border-radius:6px;backdrop-filter:blur(4px)}
+.sel h4{font-family:'Cormorant Garamond';font-weight:600;font-size:24px;line-height:1.1}
+.sel .m{font-size:12px;color:var(--mute);margin-top:6px}
+.sel p{font-size:14px;line-height:1.6;margin-top:10px}
+.sel .imp{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--acc);margin-top:12px}
+
+/* Shipped B2C games */
+.ship{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;border-top:1px solid var(--line)}
+.sg{display:grid;grid-template-columns:92px 1fr auto;gap:18px;align-items:center;padding:16px 4px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .2s}
+.sg:hover{background:var(--soft)}
+.sg .d{font-family:'Cormorant Garamond';font-size:30px;line-height:1;color:var(--acc)}
+.sg .d.no{font:500 10px Inter;letter-spacing:2px;text-transform:uppercase;color:var(--mute)}
+.sg b{font-family:'Cormorant Garamond';font-weight:600;font-size:21px}
+.sg small{display:block;font-size:12px;color:var(--mute);margin-top:3px;line-height:1.45}
+.sg .st{font:500 9px Inter;letter-spacing:2px;text-transform:uppercase;border:1px solid var(--line);border-radius:10px;padding:4px 8px;color:var(--mute);white-space:nowrap}
+.sg .st.live{color:var(--now);border-color:color-mix(in srgb,var(--now) 40%,transparent)}
+.flash{animation:flash 1.6s ease}
+@keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
+.ro .note{font-size:11px;font-style:italic;color:var(--mute);margin-top:6px}
+.chips span{cursor:pointer;transition:border-color .2s}
+.chips span:hover{border-color:var(--acc)}
+.sel .it{cursor:pointer}
+
+/* Journey rail (from 07) */
+.rail{position:relative;padding:10px 0 20px}
+.rail::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line)}
+.stn{display:grid;grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr);align-items:start;margin-bottom:56px;position:relative}
+.yr{grid-column:2;text-align:center}
+.yr .dot{width:16px;height:16px;border-radius:50%;background:var(--bg);border:2px solid var(--acc);margin:6px auto 0}
+.yr .n{display:inline-block;margin-top:8px;background:var(--bg);padding:2px 8px;font-family:'Cormorant Garamond';font-size:15px;letter-spacing:3px;color:var(--acc)}
+.yr .y{display:block;background:var(--bg);font-size:11px;letter-spacing:1px;color:var(--mute);padding:2px 0}
+.ro{grid-column:1;text-align:right;padding-right:16px}
+.ro h3{font-family:'Cormorant Garamond';font-weight:500;font-size:32px;line-height:1.08}
+.ro .from{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.ro .at{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--mute);margin-top:8px}
+.ro p{font-family:'Cormorant Garamond';font-style:italic;font-size:19px;line-height:1.45;color:var(--mute);margin-top:12px;margin-left:auto;max-width:400px}
+.ro .did{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin-top:12px;line-height:2}
+.cds{grid-column:3;display:grid;gap:12px;padding-left:16px}
+.stn.alt .ro{grid-column:3;grid-row:1;text-align:left;padding:0 0 0 16px}
+.stn.alt .ro p{margin-left:0}
+.stn.alt .cds{grid-column:1;grid-row:1;padding:0 16px 0 0}
+.stn.alt .yr{grid-row:1}
+.cd{display:grid;grid-template-columns:48px 1fr;gap:16px;padding:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:12px;transition:opacity .3s,border-color .3s}
+.cd .sw{width:48px;height:48px;border-radius:10px;background:linear-gradient(140deg,var(--c),transparent)}
+.cd b{font-family:'Cormorant Garamond';font-weight:600;font-size:21px}
+.cd p{font-size:13px;line-height:1.55;color:var(--mute);margin-top:3px}
+.cd .imp{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--acc);margin-top:7px}
+.also{font-size:12px;color:var(--mute);line-height:1.9;padding:2px 4px}
+.also .cap{font-size:9px;margin-right:8px;white-space:nowrap;color:var(--acc)}
+.also span.t{display:inline-block;white-space:nowrap;transition:opacity .3s}
+.also span.t:not(:last-child)::after{content:" · ";color:var(--acc);white-space:pre}
+
+.stn.cur .yr .dot{background:var(--now);border-color:var(--now);box-shadow:0 0 0 6px color-mix(in srgb,var(--now) 18%,transparent)}
+.badge{display:inline-block;margin-top:12px;font:500 10px Inter;letter-spacing:3px;text-transform:uppercase;color:var(--now);border:1px solid var(--now);border-radius:12px;padding:4px 10px}
+.match{border-color:var(--acc)!important}
+.dim{opacity:.38}
+
+/* Complete credits, grouped by kind of work */
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:start}
+.cols .cc{display:flex;flex-direction:column;gap:28px;min-width:0}
+.grp.wide{grid-column:1/-1}
+.grp.wide ul{columns:3;column-gap:28px}
+.grp.wide li{break-inside:avoid}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px 24px 14px;transition:opacity .3s,border-color .3s}
+.grp .gh{font-family:'Cormorant Garamond';font-weight:600;font-size:24px}
+.grp .gl{font-size:12px;color:var(--mute);margin-top:4px;line-height:1.5}
+.grp ul{list-style:none;margin-top:14px}
+.grp li{display:flex;flex-direction:column;gap:2px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.grp li b{font-weight:400;min-width:0}
+.grp li b i{font-style:normal;color:var(--acc);font-size:11px;margin-left:5px}
+.grp li span{font-size:11px;color:var(--mute);line-height:1.5}
+
+/* Workshop + finale */
+.shop{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-top:96px;padding:40px 44px;border:1px solid var(--line);border-radius:18px}
+.shop .tt{font-family:'Cormorant Garamond';font-style:italic;font-size:32px;line-height:1.25;margin-top:12px}
+.shop ul{list-style:none}
+.shop li{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.shop li span{color:var(--mute);font-size:12px}
+.fin{text-align:center;padding:110px 0 60px}
+.fin .end{font-family:'Cormorant Garamond';font-style:italic;font-weight:300;font-size:72px}
+.fin .mail{font-family:'Cormorant Garamond';font-size:28px;margin-top:16px}
+.fin .mbox{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+.fin .mbtn{display:inline-flex;align-items:center;gap:12px;font:500 18px Inter;padding:16px 26px;border-radius:40px;background:var(--fg);color:var(--bg);transition:transform .2s,background .2s}
+.fin .mbtn:hover{transform:translateY(-2px);background:var(--acc)}
+.fin .mcopy{font:500 12px Inter;letter-spacing:2px;text-transform:uppercase;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:40px;padding:17px 20px;cursor:pointer}
+.fin .mcopy:hover{border-color:var(--acc);color:var(--acc)}
+.fin .links{display:flex;justify-content:center;gap:28px;margin-top:22px;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--mute)}
+.foot{display:flex;justify-content:space-between;padding:22px 0 34px;border-top:1px solid var(--line);font-size:11px;color:var(--mute);letter-spacing:1px}
+/* Images */
+.sel .it .sw.img{background-size:cover;background-position:center}
+.sel .it .sw.img::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,#0008)}
+.sel .it .sw span{z-index:1}
+.cd .sw.img{background-size:cover;background-position:center;background-color:var(--line)}
+.cd{cursor:pointer}.cd:hover{border-color:var(--acc)}
+.sg .ic{width:44px;height:44px;border-radius:11px;background:var(--line) center/cover;flex:none}
+.sg .ic.no{background:linear-gradient(140deg,var(--acc),transparent);opacity:.5}
+.sg{grid-template-columns:44px 84px 1fr auto}
+.grp li{cursor:pointer}.grp li:hover b{color:var(--acc)}
+.also span.t{cursor:pointer}.also span.t:hover{color:var(--fg)}
+.chk{display:none}
+body.owner .chk{display:inline-block;font:500 9px Inter;letter-spacing:1.5px;text-transform:uppercase;color:#c0392b;border:1px dashed #c0392b;border-radius:8px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.hidden-item{outline:1px dashed #c0392b;outline-offset:2px}
+/* Project detail */
+dialog#dlg{margin:auto;border:0;padding:0;background:var(--card);color:var(--fg);border-radius:18px;width:min(860px,92vw);max-height:88vh;box-shadow:0 30px 80px #0006}
+html.lock{overflow:hidden;scrollbar-gutter:stable}
+dialog#dlg::backdrop{background:#0009;backdrop-filter:blur(3px)}
+.dl{padding:34px 38px 30px;overflow:auto;max-height:88vh}
+.dl .x{position:absolute;right:16px;top:14px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;font-size:16px}
+.dl .hd{display:flex;gap:18px;align-items:center}
+.dl .hd img{width:72px;height:72px;border-radius:16px}
+.dl h3{font-family:'Cormorant Garamond';font-weight:500;font-size:40px;line-height:1.05}
+.dl .mt{font-size:12px;letter-spacing:1px;color:var(--mute);margin-top:6px}
+.dl .rl{font:500 11px Inter;letter-spacing:2px;text-transform:uppercase;color:var(--acc);margin-top:18px}
+.dl p{font-size:15px;line-height:1.75;margin-top:10px}
+.dl .tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.dl .tg span{font-size:11px;border:1px solid var(--line);border-radius:10px;padding:3px 9px;color:var(--mute)}
+.dl .sh3{display:flex;gap:12px;margin-top:22px;overflow-x:auto}
+.dl .sh3 img{height:300px;border-radius:12px;border:1px solid var(--line);flex:none}
+.dl .sh3.land{display:grid;grid-template-columns:1fr 1fr;overflow:visible}
+.dl .sh3.land img{height:auto;width:100%}
+.dl .sh3 video.clip{height:300px;width:auto;flex:none;border-radius:12px;border:1px solid var(--line);background:#000}
+.dl .sh3.land video.clip{height:auto;width:100%;aspect-ratio:16/9}
+.dl .vid{display:block;position:relative;margin-top:22px;border-radius:12px;overflow:hidden;max-width:520px}
+.dl .vid img{width:100%;display:block}
+.dl .vh{margin:30px 0 4px;font:500 11px Inter;letter-spacing:2px;text-transform:uppercase;color:var(--mute,#888)}
+.dl .vids{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:22px}
+.dl .vids video,.dl .vids iframe{display:block;flex:0 0 auto;border-radius:12px;background:#000;border:0;max-width:100%}
+.dl .vids .wide{width:560px;aspect-ratio:16/9;height:auto}
+.dl .vids .tall{height:440px;width:auto;aspect-ratio:9/16}
+.dl .vid::after{content:"▶  Watch on YouTube";position:absolute;left:14px;bottom:12px;font:500 11px Inter;letter-spacing:2px;text-transform:uppercase;color:#fff;background:#000a;padding:7px 12px;border-radius:14px}
+.dl .arch{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.dl .arch .ly{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--acc) calc(6% + var(--k)*16%),var(--card))}
+.dl .arch .ly b{font:600 12px Inter;letter-spacing:1px;text-transform:uppercase}
+.dl .arch .ly div{display:flex;flex-wrap:wrap;gap:6px}
+.dl .arch .ly span{font-size:12.5px;padding:3px 9px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.dl .pts{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px;margin-top:14px}
+.dl .pts h4{margin:12px 0 4px;font:500 11px Inter;letter-spacing:2px;text-transform:uppercase;color:var(--acc)}
+.dl .pts ul{margin:0;padding-left:18px}.dl .pts li{margin:3px 0;font-size:14px;line-height:1.5}
+.dl .lk{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.dl .lk a{font:500 11px Inter;letter-spacing:2px;text-transform:uppercase;border:1px solid var(--line);border-radius:16px;padding:8px 14px}
+.dl .lk a:hover{border-color:var(--acc)}
+.dl .ck{margin-top:18px;font-size:13px;color:#c0392b;border:1px dashed #c0392b;border-radius:10px;padding:10px 12px}
+/* Round 5: photo, icons, jumps, tech stacks, what I bring, posts */
+section,.stn{scroll-margin-top:96px}
+.namebox{display:flex;align-items:center;gap:34px;margin-top:10px}
+.ph{width:184px;height:184px;flex:none;border-radius:50%;overflow:hidden;border:1px solid var(--line);background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--acc) 26%,var(--card)),color-mix(in srgb,var(--acc) 12%,var(--bg)) 70%)}
+.ph img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+h1 small{display:block;font:500 11px Inter;letter-spacing:5px;text-transform:uppercase;color:var(--mute);margin-bottom:12px}
+h1{margin-top:0}
+a.nowl{cursor:pointer;transition:border-color .2s}a.nowl:hover{border-color:var(--now)}
+.nowl .ar{color:var(--mute);font-size:12px}
+.job .lb{display:flex;flex-direction:column;gap:14px}
+.job .lb b{overflow-wrap:anywhere;hyphens:auto}
+/* long translated labels (e.g. Desenvolvimento) step down a size instead of spilling */
+:lang(pt) .job .lb b,:lang(es) .job .lb b,:lang(de) .job .lb b{font-size:19px}
+.job .lb svg{width:30px;height:30px;fill:none;stroke:var(--acc);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.stats a{display:block;padding:22px 0;text-align:center;border-right:1px solid var(--line);transition:background .2s}
+.stats a:last-child{border-right:0}.stats a:hover{background:var(--soft)}
+.stats a:hover span{color:var(--fg)}
+.cd .imp{line-height:1.6}
+.stk{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.sk.soon{border:1px dashed var(--acc);background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 10%,var(--card)),var(--card) 60%);position:relative}
+.sk .bdg{display:inline-block;font:600 10px Inter;letter-spacing:2px;text-transform:uppercase;color:var(--bg);background:var(--acc);border-radius:10px;padding:4px 10px;margin-left:8px;vertical-align:2px}
+.sk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 30px;cursor:pointer;transition:border-color .2s}
+.sk:hover{border-color:var(--acc)}
+.sk .cap{font-size:10px;color:var(--acc)}
+.sk h3{font-family:'Cormorant Garamond';font-weight:500;font-size:30px;line-height:1.1;margin-top:10px}
+.sk p{font-size:14px;line-height:1.7;color:var(--mute);margin-top:10px}
+.sk .tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.sk .tg span{font-size:11px;border:1px solid var(--line);border-radius:10px;padding:3px 9px;color:var(--mute)}
+.stk2{display:grid;grid-template-columns:1fr;gap:22px;margin-top:22px}
+#learn{display:grid;grid-template-columns:1.6fr 1fr;gap:56px}
+#learn ul{list-style:none;margin:0;padding:0}#learn li{padding:14px 0;border-bottom:1px solid var(--line)}
+#learn li b{display:block;font-weight:500}#learn li span{display:block;font-size:13px;color:var(--mute)}
+#learn li small{display:block;margin-top:6px;font-size:13px;line-height:1.55;color:var(--mute)}
+#repos{display:grid;grid-template-columns:1fr 1fr;column-gap:56px}
+#repos li:nth-last-child(2){border-bottom:0}
+.lst{border:1px solid var(--line);border-radius:16px;padding:24px 30px 14px}
+.lst .cap{font-size:10px;color:var(--mute)}
+.lst ul{list-style:none;margin-top:10px}
+.lst li{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px;cursor:pointer}
+.lst li:last-child{border-bottom:0}
+.lst li span{font-size:12px;color:var(--mute);text-align:right}
+.lst li:hover b{color:var(--acc)}
+.lst li b{font-weight:400;white-space:nowrap}
+.lst .all{display:inline-block;margin:6px 0 10px;font-size:11px;letter-spacing:2px;text-transform:uppercase;border-bottom:1px solid var(--acc);padding-bottom:2px}
+.offer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.of{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px 26px 24px}
+.of svg{width:30px;height:30px;fill:none;stroke:var(--acc);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.of h3{font-family:'Cormorant Garamond';font-weight:600;font-size:24px;margin-top:14px}
+.of p{font-size:14px;line-height:1.65;color:var(--mute);margin-top:8px}
+.shop{align-items:start;grid-template-columns:1fr 1.55fr}
+.stn .ro{position:sticky;top:110px;align-self:start}
+.shop p.sb{font-size:14px;line-height:1.7;color:var(--mute);margin-top:14px;max-width:420px}
+.shop .all{display:inline-block;margin-top:20px;font-size:11px;letter-spacing:2px;text-transform:uppercase;border-bottom:1px solid var(--acc);padding-bottom:3px}
+.shop li a{display:flex;justify-content:space-between;gap:18px;width:100%;align-items:baseline}
+.shop li a:hover b{color:var(--acc)}
+.shop li b{font-weight:400;line-height:1.5}
+.shop li span{white-space:nowrap}
+.rev{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease}
+.rev.in{opacity:1;transform:none}
+/* Language picker (web view) */
+.lng{position:relative}
+.lngm{position:absolute;right:0;top:42px;min-width:170px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 34px #0000002a;z-index:30}
+.lngm button{display:flex;width:100%;justify-content:space-between;gap:16px;height:auto;padding:9px 12px;border:0;border-radius:8px;font:400 13px Inter;letter-spacing:0;text-transform:none;color:var(--fg);background:transparent;cursor:pointer}
+.lngm button:hover,.lngm button.on{background:var(--soft)}
+.lngm button.on::after{content:"✓";color:var(--acc)}
+</style></head><body>
+<header id="hdr"><div class="w hb">
+  <a class="mark" href="#top">KAIYUM<small id="markrole"></small></a>
+  <nav><a href="#sec-for">For you</a><a href="#sec-games">Selected work</a><a href="#sec-shipped">Shipped</a><a href="#sec-bring">What I bring</a><a href="#sec-journey">Journey</a><a href="#sec-list">Credits</a><a href="#sec-stack">Tech</a><a href="#sec-learn" id="navlearn" hidden>Learning</a><a href="#sec-contact">Contact</a></nav>
+  <div class="ctl">
+    <div class="lng"><button type="button" data-lang-toggle aria-label="Language" aria-haspopup="menu" title="Language"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10" cy="10" r="8"/><path d="M2 10h16M10 2c2.4 2.3 3.4 5 3.4 8s-1 5.7-3.4 8M10 2c-2.4 2.3-3.4 5-3.4 8s1 5.7 3.4 8"/></svg><span data-no-i18n data-lang-label>EN</span></button><div class="lngm" role="menu" hidden data-no-i18n></div></div>
+    <button data-theme-toggle aria-label="Switch day or night">◐ <span data-theme-label>Day</span></button>
+    <button data-tv-toggle aria-label="Open the console dashboard (TV mode)" title="Console dashboard (TV mode)">
+      <svg viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="1" width="18" height="11.5" rx="2.2"/><path d="M3.6 8.6c2.1-3 4.2-3 6.3-.6s4.2 2.4 6.4-.9" stroke-width="1.2"/><path d="M3.6 6.2c2.1-2.2 4.2-2.2 6.3 0s4.2 1.8 6.4-.6" stroke-width=".8" opacity=".55"/><path d="M7 15h6M10 12.5V15"/></svg>
+      <span data-tv-label>TV</span></button>
+  </div>
+</div></header>
+
+<span class="own" id="own" hidden title="Only visible on your own device"></span>
+<main class="w" id="top">
+  <div class="cap pre heroline" id="rolecap"></div>
+  <section class="hero" id="sec-profile">
+    <div>
+      <div class="namebox"><div class="ph"><img src="media/profile/photo.webp" alt="Portrait of Kaiyum Rumman" width="184" height="184"></div><h1 id="nm"></h1></div>
+      <p class="lead"><b id="leadline"></b> <span id="tag"></span></p>
+      <a class="nowl" id="nowl" href="#j-arclite" data-jump="#j-arclite" title="What I do now"><i></i><b>Now</b><span></span><span class="ar">↓</span></a>
+    </div>
+    <div class="jobs" id="jobs"></div>
+  </section>
+  <div class="stats" id="stats"></div>
+
+  <section id="sec-for">
+    <div class="sh"><h2>What brings you <em>here?</em></h2></div>
+    <div class="who" id="who"></div>
+    <div class="panel" id="panel"></div>
+  </section>
+
+  <section id="sec-games">
+    <div class="sh"><h2>Selected <em>work</em></h2><span class="r" id="selnote"></span></div>
+    <div class="sel" id="sel"></div>
+  </section>
+
+  <section id="sec-shipped">
+    <div class="sh"><h2>Shipped to <em>players</em></h2></div>
+    <div class="ship" id="ship"></div>
+  </section>
+
+  <section id="sec-bring">
+    <div class="sh"><h2>What I bring to a <em>studio</em></h2></div>
+    <div class="offer" id="offer"></div>
+  </section>
+
+  <section id="sec-journey">
+    <div class="sh"><h2>The <em>journey</em></h2><span class="r" id="jnote"></span></div>
+    <div class="rail" id="rail"></div>
+  </section>
+
+  <section id="sec-list">
+    <div class="sh"><h2>Complete <em>credits</em></h2><span class="r" id="cnt"></span></div>
+    <div class="cols" id="cols"></div>
+  </section>
+
+  <section id="sec-stack">
+    <div class="sh"><h2>Tech stacks I <em>build</em></h2><span class="r">Not just an engine user: I build the stack a studio runs on</span></div>
+    <div class="stk" id="stk"></div>
+    <div class="stk2">
+      <div class="lst rev"><div class="cap">Open source on GitHub · tools to make game development easier</div><ul id="repos"></ul><a class="all" id="ghall" target="_blank" rel="noopener">All repositories on GitHub →</a></div>
+    </div>
+  </section>
+
+  <section id="sec-learn" hidden>
+    <div class="sh"><h2>Education &amp; <em>certifications</em></h2><span class="r" id="learnr"></span></div>
+    <div class="lrn" id="learn"></div>
+  </section>
+
+  <section class="shop rev" id="sec-posts">
+    <div><div class="cap" style="color:var(--acc)">In the workshop</div><div class="tt">Notes from LinkedIn</div><p class="sb">What I'm learning and shipping: game design, level design, milestones, and engine know-how.</p><a class="all" id="postsall" target="_blank" rel="noopener">All posts on LinkedIn →</a></div>
+    <ul id="posts"></ul>
+  </section>
+
+  <section class="fin rev" id="sec-contact">
+    <div class="end">Let's make something.</div>
+    <div class="mail">Write to me</div>
+    <div class="mbox"><a id="mail" class="mbtn" href="#"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 7 8.5-7"/></svg><span id="mailtx"></span></a><button type="button" class="mcopy" id="mcopy" title="Copy the email address">Copy</button></div>
+    <div class="links" id="links"></div>
+  </section>
+  <dialog id="dlg"><div class="dl" id="dlb"></div></dialog>
+  <div class="foot"><span id="fl"></span><span id="fr"></span></div>
+</main>
+
+<script src="shared/i18n.js?v=3"></script><script src="shared/content.js?v=25"></script><script src="shared/videos.js?v=17"></script><script src="shared/xmb.js?v=4"></script><script src="shared/tvx.js?v=35"></script><script src="shared/tv.js?v=18"></script>
+<script>
+(function(){ // web view language picker
+  var b=document.querySelector('[data-lang-toggle]'),m=document.querySelector('.lngm'),lab=document.querySelector('[data-lang-label]');if(!b||!window.I18N)return;
+  function draw(){lab.textContent=I18N.lang.toUpperCase();m.innerHTML=I18N.langs.map(function(l){return '<button type="button" role="menuitemradio" data-l="'+l[0]+'"'+(l[0]===I18N.lang?' class="on" aria-checked="true"':'')+'>'+l[1]+'</button>'}).join('')}
+  draw();I18N.onChange(draw);
+  b.addEventListener('click',function(e){e.stopPropagation();m.hidden=!m.hidden});
+  m.addEventListener('click',function(e){var x=e.target.closest('[data-l]');if(!x)return;e.stopPropagation();I18N.set(x.dataset.l,true);m.hidden=true});
+  document.addEventListener('click',function(){m.hidden=true});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')m.hidden=true});
+})();
+</script>
+<script>
+XMB.initTheme();
+var $=function(id){return document.getElementById(id)};
+// Owner mode (?owner=1 once on your own device): shows review flags and hidden items.
+(function(){var qp=new URLSearchParams(location.search).get('owner');if(qp==='1')localStorage.setItem('pf.owner','1');if(qp==='0')localStorage.removeItem('pf.owner')})();
+var OWNER=localStorage.getItem('pf.owner')==='1'; if(OWNER)document.body.classList.add('owner');
+if(!OWNER)PF.allWork=PF.allWork.filter(function(w){return !w.hide});
+var MED=PF.media||{};
+var MV='?v=17';function mdir(t){var m=MED[t];return m&&m.dir?'media/'+m.dir+'/':''}
+function coverOf(t){var m=MED[t];if(!m||!m.dir)return '';return mdir(t)+(m.shots?'cover.webp':'video.webp')+MV}
+function iconOf(t){var m=MED[t];if(!m||!m.dir)return '';return mdir(t)+(m.shots?'icon.webp':'video.webp')+MV}
+function chkTag(o){return o&&o.chk?'<span class="chk" title="'+String(o.chk).replace(/"/g,'&quot;')+'">check</span>':''}
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var roman=['I','II','III','IV','V','VI','VII'];
+var cur=PF.career.filter(function(c){return c.current})[0]||PF.career[PF.career.length-1];
+var workBy={};PF.work.forEach(function(w){workBy[w.title]=w});
+var palette={casual:'#e2553b',brand:'#e0a030',xr:'#6b5bd6',design:'#2f9e6e',tech:'#3f7fd0',pc:'#3f7fd0',proto:'#e2553b'};
+function prim(w){return String(w.sector).split(' ')[0]}
+function colorOf(w){return (workBy[w.title]&&workBy[w.title].color)||palette[prim(w)]||'#9a7b3f'}
+function blurbOf(w){return (workBy[w.title]&&workBy[w.title].blurb)||w.line||w.genre}
+var byTitle={};PF.allWork.forEach(function(w){byTitle[w.title]=w});
+function slug(t){return String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-')}
+var ICON={
+  design:'<svg viewBox="0 0 24 24"><path d="M12 3l6.5 7L12 21 5.5 10z"/><circle cx="12" cy="11.5" r="1.8"/><path d="M12 3v6.7"/></svg>',
+  build:'<svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>',
+  lead:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><circle cx="17.2" cy="9" r="2.4"/><path d="M3 20c0-3.4 2.7-6 6-6s6 2.6 6 6M15.5 14.4c3 0 5.5 2 5.5 5.6"/></svg>',
+  data:'<svg viewBox="0 0 24 24"><path d="M3 20h18M6 20v-6M11 20V6M16 20v-9M20 6l-4 5-5-5-5 8"/></svg>',
+  live:'<svg viewBox="0 0 24 24"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg>',
+  gfx:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>'};
+
+// Jumps: to a project (flashes it) or to a section / journey stop.
+function reveal(el){el.classList.add('in');var r=el.closest('.rev');if(r)r.classList.add('in')}
+function rich(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<strong><em>$1</em></strong>')}
+function isTech(t){return PF.stacks.some(function(s){return s.title===t})||PF.repos.some(function(r){return r.name===t})}
+function goTo(t,scope){var s=slug(t),el=(scope&&document.querySelector(scope+' [data-t="'+s+'"]'))||document.querySelector('.cd[data-t="'+s+'"]')||document.querySelector('[data-t="'+s+'"]');if(!el)return;reveal(el);el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+function jump(sel){var el=document.querySelector(sel);if(!el)return;reveal(el);el.querySelectorAll('.rev').forEach(function(r){r.classList.add('in')});el.scrollIntoView({behavior:'smooth',block:'start'})}
+document.addEventListener('click',function(e){
+  var j=e.target.closest('[data-jump]');if(j){e.preventDefault();jump(j.dataset.jump);return}
+  var g=e.target.closest('[data-go]');if(g){e.preventDefault();goTo(g.dataset.go,g.dataset.scope);return}
+  var o=e.target.closest('[data-open]');if(o){e.preventDefault();openP(o.dataset.open)}});
+// Full-length videos (shared/videos.js): played from disk now; PF.videoMode='youtube' embeds them instead.
+function fmtSec(n){return Math.floor(n/60)+':'+('0'+n%60).slice(-2)}
+// Media order (owner, entries pass 2026-12-19): the short loop first, then the screenshots in the same row,
+// then the full videos in a row below (no captions: round 6).
+function clipOf(t,m){return m.clip?'<video class="clip '+(m.land?'wide':'tall')+'" src="'+mdir(t)+'clip.mp4'+MV+'" poster="'+mdir(t)+'s'+((m.pick||[1])[0])+'.webp'+MV+'" muted loop playsinline autoplay preload="metadata" aria-label="'+esc(t)+' gameplay clip"></video>':''}
+function videosOf(t,m){var vs=(PF.videos||{})[t]||[],h='',row='';
+  vs.forEach(function(v){var tall=v.h>v.w,lb=esc(t)+(v.kind==='orig'?' · project video':' · gameplay video');
+    if(PF.videoMode==='youtube'&&v.yt)row+='<iframe class="'+(tall?'tall':'wide')+'" src="https://www.youtube-nocookie.com/embed/'+v.yt+'?rel=0" title="'+lb+'" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+    else row+='<video class="'+(tall?'tall':'wide')+'" src="'+v.src+MV+'"'+(v.poster?' poster="'+v.poster+MV+'"':'')+' controls playsinline preload="metadata" aria-label="'+lb+'"></video>'});
+  if(row)h+='<div class="vids">'+row+'</div>';
+  if(!vs.length&&m.video)h+='<a class="vid" href="https://www.youtube.com/watch?v='+m.video+'" target="_blank" rel="noopener"><img src="'+mdir(t)+'video.webp" alt="'+esc(t)+' video"></a>';
+  return h}
+// Project detail: the full LinkedIn text, screenshots, store pages and the video.
+function openP(t){var w=byTitle[t];if(!w)return;var m=MED[t]||{},sh=PF.shipped.filter(function(x){return x.title===t})[0]||{},f=workBy[t]||{},h='';
+  h+='<button class="x" aria-label="Close" onclick="document.getElementById(\'dlg\').close()">✕</button><div class="hd">'+(m.shots?'<img src="'+mdir(t)+'icon.webp'+MV+'" alt="">':'')+'<div><h3>'+esc(t)+'</h3><div class="mt">'+[w.studio,w.client&&w.client!==w.studio?w.client:'',w.dates].filter(Boolean).map(esc).join(' · ')+'</div></div></div>';
+  h+='<div class="rl">'+esc(w.role||'')+(w.genre?' · '+esc(w.genre):'')+'</div>';
+  if(f.impact||(sh.dl&&m.play))h+='<div class="rl" style="color:var(--now)">'+esc(f.impact||(sh.dl+' downloads on Google Play'))+'</div>';
+  h+='<p>'+rich(w.desc||w.line||'')+'</p>';
+  if(w.arch)h+='<div class="vh">How it is built · top to bottom</div><div class="arch">'+w.arch.map(function(l,i){return '<div class="ly" style="--k:'+(i/(w.arch.length-1))+'"><b>'+esc(l.n)+'</b><div>'+l.p.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div></div>'}).join('')+'</div>';
+  if(w.pts)h+='<div class="pts">'+w.pts.map(function(g){return '<div><h4>'+esc(g.h)+'</h4><ul>'+g.i.map(function(x){return '<li>'+rich(x)+'</li>'}).join('')+'</ul></div>'}).join('')+'</div>';
+  if(w.tech)h+='<div class="tg">'+w.tech.split(' · ').map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div>';
+  // Screenshots: m.pick lists which ones to show (owner trimmed some); default all of s1..sN.
+  var pk=m.pick||[];if(m.shots&&!pk.length)for(var i=1;i<=m.shots;i++)pk.push(i);
+  if(pk.length||m.clip){h+='<div class="sh3'+(m.land?' land':'')+'">'+clipOf(t,m);pk.forEach(function(i){h+='<img loading="lazy" src="'+mdir(t)+'s'+i+'.webp'+MV+'" alt="'+esc(t)+' screenshot '+i+'">'});h+='</div>'}
+  h+=videosOf(t,m);
+  var lk=[];if(m.play)lk.push('<a href="https://play.google.com/store/apps/details?id='+m.play+'" target="_blank" rel="noopener">Google Play'+(sh.dl?' · '+sh.dl:'')+'</a>');
+  if(m.ios)lk.push('<a href="https://apps.apple.com/us/app/'+m.ios+'" target="_blank" rel="noopener">App Store'+(m.iosRatings?' · '+m.iosRatings+' ratings':'')+'</a>');
+  if(m.steam)lk.push('<a href="https://store.steampowered.com/app/'+m.steam+'/" target="_blank" rel="noopener">Steam</a>');
+  if(w.url)lk.push('<a href="'+w.url+'" target="_blank" rel="noopener">GitHub</a>');
+  if(lk.length)h+='<div class="lk">'+lk.join('')+'</div>';
+  var ck=[w.chk,sh.chk].filter(Boolean);if(OWNER&&ck.length)h+='<div class="ck">To confirm (only you see this): '+ck.map(esc).join(' ')+'</div>';
+  $('dlb').innerHTML=h;$('dlg').showModal();document.documentElement.classList.add('lock');$('dlb').scrollTop=0}
+document.getElementById('dlg').addEventListener('close',function(){if(!this.open){$('dlb').innerHTML='';document.documentElement.classList.remove('lock')}});
+$('dlg').addEventListener('wheel',function(e){var b=$('dlb');if(!b.contains(e.target)||e.target===b){e.preventDefault();b.scrollBy({top:e.deltaY,left:0})}},{passive:false});
+$('dlg').addEventListener('click',function(e){if(e.target===this)this.close()});
+
+// Hero: photo and full name first; "One person, three jobs." is the tagline under it.
+var nmParts=PF.name.split(' '),pre=PF.fullName.replace(PF.name,'').trim();
+$('nm').innerHTML=(pre?'<small>'+esc(pre)+'</small>':'')+nmParts[0]+(nmParts[1]?'<br><em>'+nmParts.slice(1).join(' ')+'</em>':'');
+$('markrole').textContent=PF.role;
+$('rolecap').innerHTML=PF.roleLine.split(' · ').map(function(x){return '<span>'+esc(x)+'</span>'}).join('');
+$('leadline').textContent=PF.lead;
+$('tag').textContent=PF.leadLine;
+$('nowl').querySelector('span').innerHTML=esc(cur.now||cur.role)+' <em>· '+esc(cur.studio)+'</em>';
+$('jobs').innerHTML=PF.pillars.map(function(p){return '<div class="job" id="pillar-'+p.id+'"><div class="lb"><b>'+p.label+'</b>'+(ICON[p.id]||'')+'</div><div><p class="jl">'+p.short+'</p><details><summary>More</summary><p>'+p.line+'<small>'+p.points.join(' · ')+'</small></p></details></div></div>'}).join('');
+
+// Public stats (no visitor count here: that is for the owner only). Each one leads somewhere.
+$('stats').innerHTML=PF.stats.map(function(x){var g=x.go||'',a=g.charAt(0)==='#'?' data-jump="'+g+'"':' data-go="'+esc(g)+'"';return '<a href="'+(g.charAt(0)==='#'?g:'#sec-journey')+'"'+a+(x.big?' class="big"':'')+'><b>'+x.value+'</b><span>'+x.label+'</span></a>'}).join('');
+
+// Profile visits: shown only to the owner. Open the site once with ?owner=1 on your own
+// device to turn it on there (?owner=0 turns it off). Visitors never see it.
+(function(){
+  var c=PF.counter||{}, el=$('own');
+  function show(n,note){if(localStorage.getItem('pf.owner')!=='1')return;el.hidden=false;el.textContent=Number(n).toLocaleString('en-US')+' visits · '+(note||'only you see this')}
+  if(c.provider==='goatcounter'&&c.site){
+    fetch('https://'+c.site+'.goatcounter.com/counter/TOTAL.json').then(function(r){return r.json()}).then(function(j){show(String(j.count).replace(/\D/g,''))}).catch(function(){show(0,'counter offline')});
+  } else {
+    var k='pf.visits.preview',n=(+localStorage.getItem(k)||0)+1;localStorage.setItem(k,n);
+    show(n,'preview, this device');
+  }
+})();
+
+// What brings you here? A tab changes only this panel; the rest of the page stays the same.
+var aud=PF.audiences, curA='all';
+var q=new URLSearchParams(location.search).get('for');if(q&&aud.some(function(a){return a.id===q}))curA=q;
+$('who').innerHTML=aud.map(function(a){return '<button data-a="'+a.id+'">'+a.label+'</button>'}).join('');
+function render(anim){
+  var a=aud.filter(function(x){return x.id===curA})[0];
+  document.querySelectorAll('#who button').forEach(function(b){b.classList.toggle('on',b.dataset.a===curA)});
+  var scope=a.go==='#sec-stack'?' data-scope="#sec-stack"':'';
+  var p=$('panel');
+  p.innerHTML='<div><div class="cap k">'+a.kicker+'</div><h3>'+a.head+'</h3><p>'+a.body+'</p><a class="go" href="'+a.go+'" data-jump="'+a.go+'">'+a.ctaLabel+'</a></div>'+
+    '<div class="bring"><div class="cap">What I bring</div><ul>'+a.bring.map(function(b){return '<li>'+b+'</li>'}).join('')+'</ul>'+
+    '<div class="cap mt">Most relevant</div><div class="chips">'+a.rel.filter(function(t){return byTitle[t]}).map(function(t){return '<span data-open="'+esc(t)+'" title="Open '+esc(t)+'">'+esc(t)+' ↗</span>'}).join('')+'</div></div>';
+  if(anim){p.classList.remove('fade');void p.offsetWidth;p.classList.add('fade')}
+  var u=new URL(location.href);if(curA==='all')u.searchParams.delete('for');else u.searchParams.set('for',curA);history.replaceState(null,'',u);
+}
+$('who').addEventListener('click',function(e){var b=e.target.closest('button');if(b){curA=b.dataset.a;render(true)}});
+
+// Selected work: the same four for everyone.
+$('sel').innerHTML=PF.work.map(function(f,i){var w=byTitle[f.title]||f,c=colorOf(w),cv=coverOf(f.title);
+  return '<div class="it" data-open="'+esc(f.title)+'" title="Details, screenshots and store pages" style="--c:'+c+';animation-delay:'+(i*70)+'ms"><div class="sw'+(cv?' img':'')+'"'+(cv?' style="background-image:url('+cv+')"':'')+'><span>'+esc(w.genre||'')+'</span></div><h4>'+esc(f.title)+'</h4><div class="m">'+esc(f.role)+' · '+esc(f.studio)+' · '+esc(f.year)+'</div><p>'+esc(f.blurb)+'</p>'+(f.impact?'<div class="imp">'+esc(f.impact)+'</div>':'')+'</div>'}).join('');
+$('selnote').textContent='Click any one for the full story';
+
+// Shipped B2C games
+$('ship').innerHTML=PF.shipped.map(function(g){var m=MED[g.title]||{};return '<div class="sg" data-open="'+esc(g.title)+'" title="Details, screenshots and store pages">'+(m.shots?'<div class="ic" style="background-image:url('+mdir(g.title)+'icon.webp'+MV+')"></div>':'<div class="ic no"></div>')+'<div class="d'+(g.dl?'':' no')+'">'+(g.dl||'—')+'</div><div><b>'+esc(g.title)+'</b>'+chkTag(g)+'<small>'+esc(g.studio)+(g.note?' · '+esc(g.note):'')+(m.ratingsAll?' · '+m.ratingsAll:m.iosRatings?' · App Store: '+m.iosRatings+' ratings':'')+'</small></div><span class="st'+(g.status==='Live'||g.status==='Hit'?' live':'')+'">'+g.status+'</span></div>'}).join('');
+
+// Journey rail: newest first, so a visitor meets what I do now.
+var N=PF.career.length;
+$('jnote').textContent='newest first · '+N+' companies since 2014';
+$('rail').innerHTML=PF.career.slice().reverse().map(function(c,i){
+  var keys=c.keys||[c.studio];var pj=PF.allWork.filter(function(w){return keys.indexOf(w.studio)>=0});
+  var hi=(c.feature||[]).map(function(t){return byTitle[t]}).filter(Boolean);
+  var rest=pj.filter(function(w){return hi.indexOf(w)<0});
+  return '<div class="stn rev'+(i%2?' alt':'')+(c.current?' cur':'')+'" id="j-'+c.id+'">'+
+    '<div class="yr"><div class="dot"></div><div class="n">'+roman[N-1-i]+'</div><span class="y">'+c.span+'</span></div>'+
+    '<div class="ro">'+(c.role.indexOf(' → ')>0?'<div class="from">from '+c.role.split(' → ')[0]+'</div><h3>'+c.role.split(' → ')[1]+'</h3>':'<h3>'+c.role+'</h3>')+'<div class="at">'+c.studio+'</div>'+(c.dates?'<div class="at" style="letter-spacing:1px;margin-top:4px">'+c.dates+'</div>':'')+(c.note?'<div class="note">'+c.note+'</div>':'')+(c.current?'<div class="badge">Now</div>':'')+'<p>'+c.summary+'</p><div class="did">'+c.did.join(' · ')+'</div></div>'+
+    '<div class="cds">'+hi.map(function(w){var f=workBy[w.title]||{};var ic=iconOf(w.title);return '<div class="cd" data-open="'+esc(w.title)+'" data-t="'+slug(w.title)+'" style="--c:'+colorOf(w)+'"><div class="sw'+(ic?' img':'')+'"'+(ic?' style="background-image:url('+ic+')"':'')+'></div><div><b>'+esc(w.title)+'</b>'+chkTag(w)+'<p>'+esc(w.line||w.genre||'')+'</p><div class="imp">'+esc(f.impact||w.role)+'</div></div></div>'}).join('')+
+    (rest.length?'<div class="also"><span class="cap">Also here</span>'+rest.map(function(w){return '<span class="t'+(w.hide?' hidden-item':'')+'" data-open="'+esc(w.title)+'" data-t="'+slug(w.title)+'">'+esc(w.title)+'</span>'}).join('')+'</div>':'')+
+    '</div></div>'}).join('');
+
+// Complete credits by kind of work
+$('cnt').textContent=PF.allWork.length+' credits · click any one for the full story';
+// Layout (owner, round 9): column 1 = design, tech, then brand activations under them;
+// column 2 = released mobile games; column 3 = PC games, AR/VR, then prototypes (round 10). No full-width row.
+var grpHtml={},credOrd={};PF.sectors.forEach(function(s){
+  var l=PF.allWork.filter(function(w){return prim(w)===s.id});if(!l.length){grpHtml[s.id]='';return}
+  // Owner's order: starred first (where asked), then the listed titles, then the rest as they come.
+  var ord=s.order||[];function rk(w,i){var k=ord.indexOf(w.title);if(s.starFirst&&w.highlight)return i;if(k>=0)return 1000+k;return 2000+i}
+  l=l.map(function(w,i){return {w:w,r:rk(w,i)}}).sort(function(a,b){return a.r-b.r}).map(function(x){return x.w});
+  credOrd[s.id]=l;
+  grpHtml[s.id]='<div class="grp rev'+'"><div class="gh">'+s.label+'</div><div class="gl">'+s.line+'</div><ul>'+
+    l.map(function(w){return '<li data-open="'+esc(w.title)+'"'+(w.hide?' class="hidden-item"':'')+'><b>'+esc(w.title)+(w.highlight?'<i>★</i>':'')+chkTag(w)+'</b><span>'+esc(w.role||'?')+' · '+esc(w.studio)+(w.year?' · '+esc(w.year):'')+'</span></li>'}).join('')+'</ul></div>'});
+$('cols').innerHTML='<div class="cc">'+(grpHtml.design||'')+(grpHtml.tech||'')+(grpHtml.brand||'')+'</div><div class="cc">'+(grpHtml.casual||'')+'</div><div class="cc">'+(grpHtml.pc||'')+(grpHtml.xr||'')+(grpHtml.proto||'')+'</div>';
+
+// TV mode (PS3-style XMB, shared/tvx.js): built from the same data as this page, so TV shows the same content (owner, 2026-12-19).
+// Everything opens inside TV mode: projects, journey stops, profile and tech open a console-style detail screen.
+// Projects show their icon as a thumbnail; the selected one's loop plays full screen behind the menu.
+// Company logos for Journey (owner, round 10). Each: file, and the tile it sits on: lt = white, dk = dark, fill = the image fills its tile.
+// list = the one shown as the list thumbnail. Sources: each company's own site or LinkedIn page (Mindfisher: its archived 2018 site).
+window.JOB_LOGO={'Arclite Systems Ltd.':{l:[['arclite.webp','lt']],list:'arclite-cut.webp'},'Hamba Games':{l:[['hamba.webp','lt']],list:'hamba-cut.webp'},
+  'Mindfisher Games Inc · Alpha Potato':{l:[['mindfisher.webp','lt'],['alphapotato.webp','fill']],list:'alphapotato-cut.webp',parent:'portbliss.webp'},
+  'Dreamerz Lab Ltd.':{l:[['dreamerz.webp','dk'],['xqube.svg','fill']],list:'xqube.svg',sq:1},
+  'SoftWindTech · Alienide Interactive':{l:[['softwindtech.svg','dk'],['alienide.webp','fill']],list:'alienide.webp',sq:1}};
+(function(){var PIL_I={design:'pen',build:'cpu',lead:'flag'};
+  // Design / Build / Lead draw their fuller lists from "What I offer" (owner, round 11): Build lists graphics programming on its own.
+  var PIL_G={design:[0,1,2],build:[3,4],lead:[5]};
+  function splitList(t){var out=[],d=0,cur='';t=String(t).replace(/\.$/,'').replace(/^[^:]*: /,'');for(var i=0;i<t.length;i++){var c=t[i];if(c==='(')d++;if(c===')')d--;if(!d&&(c===','||c===';')){if(cur.trim())out.push(cur.trim());cur='';continue}cur+=c}if(cur.trim())out.push(cur.trim());
+    return out.map(function(x){x=x.replace(/^(and|plus) /,'');return x.charAt(0).toUpperCase()+x.slice(1)})}window.PIL_I=PIL_I;var vis=function(w){return w&&!w.hide},X=[],cr=PF.career.slice().reverse(),cnt=function(l,a){return l+' ('+a.length+')'};
+  var sub=function(){return [].slice.call(arguments).filter(Boolean).join(' · ')};
+  function proj(t,s){var m=MED[t]||{},it={title:t,sub:s,thumb:iconOf(t)||null,bg:coverOf(t),clip:m.clip?mdir(t)+'clip.mp4'+MV:'',clipTall:!m.land,detail:{k:'p',t:t}};
+    if(!it.thumb){var w=byTitle[t]||{},sc=(w.sector||'').split(' ')[0];it.icon=/stack|engine|suite|framework/i.test(t)||sc==='tech'?'chip':({design:'puzzle',brand:'megaphone',casual:'phone',pc:'pcconsole',xr:'vr',proto:'flask'}[sc]||'chip')}
+    return it}
+  X.push({label:'Profile',icon:'user',items:[{title:'kaiyum.self',sub:sub(PF.fullName,PF.role),thumb:'media/profile/photo.webp',detail:{k:'me'}}]
+    .concat(PF.pillars.map(function(p){return {title:p.label,sub:p.short,icon:PIL_I[p.id]||'star',detail:{k:'pil',p:p}}}))
+    .concat([{title:'Day / Night',sub:'Switch the theme',icon:'moon',action:'theme'},
+      {title:'Change system language',sub:'English, Español, Français, Deutsch, Italiano, Português',icon:'globe',action:'lang'},
+      {title:'Switch to web view',sub:'Leave TV mode for the scrolling web page',icon:'swap',action:'web',confirm:'Switch to the web view?',confirmSub:'You can come back to TV mode from the TV button on the web page.'}])});
+  var sw=PF.work.filter(function(f){return vis(byTitle[f.title])}).map(function(f){return proj(f.title,sub(f.impact||f.role,f.studio))});X.push({label:cnt('Selected work',sw),icon:'star',items:sw});
+  var shp=PF.shipped.filter(function(g){return vis(byTitle[g.title])}).map(function(g){return proj(g.title,sub(g.dl&&g.dl!=='—'?g.dl+' downloads':'',g.status,g.studio))});X.push({label:cnt('Shipped titles',shp),icon:'pad',items:shp});
+  // Journey: each company is a folder: its story first, then its highlighted projects, then the rest.
+  X.push({label:cnt('Journey',cr),icon:'flag',chain:true,items:cr.map(function(c){var keys=c.keys||[c.studio];
+    var hi=(c.feature||[]).map(function(t){return byTitle[t]}).filter(vis),rest=PF.allWork.filter(function(w){return vis(w)&&keys.indexOf(w.studio)>=0&&hi.indexOf(w)<0});
+    var jo=window.JOB_LOGO[c.studio],jl=jo&&(jo.list||jo.l[0][0]);
+    return {title:c.studio,sub:sub(c.role,c.span)+(c.current&&!/now/i.test(c.span)?' · Now':''),icon:'office',thumb:jl?'media/brand/'+jl:null,logo:jl?(jo.sq?'sq':'bare'):'',
+      children:[{title:'About this chapter',sub:c.summary,icon:'book',detail:{k:'job',c:c}}]
+        .concat(hi.map(function(w){return proj(w.title,sub(w.line||w.genre))}))
+        .concat(rest.map(function(w){return proj(w.title,sub(w.role,w.year))}))}})});
+  // TV icons: brand logos for Contact, and still icons for the Tech items (owner, 2026-12-19).
+  var LN=function(d){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'},
+    FL=function(d){return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="'+d+'"/></svg>'};
+  var TVI={
+    github:FL('M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3'),
+    x:FL('M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.41l-5.8-7.58-6.64 7.58H.47l8.6-9.83L0 1.15h7.59l5.24 6.93zm-1.29 19.5h2.04L6.49 3.24H4.3z'),
+    linkedin:FL('M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z'),
+    whatsapp:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>',
+    gmail:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M1.64 21h3.82v-9.27L0 7.64v11.73C0 20.27.73 21 1.64 21z"/><path fill="#34A853" d="M18.55 21h3.82c.9 0 1.63-.73 1.63-1.63V7.64l-5.45 4.09z"/><path fill="#FBBC04" d="M18.55 4.64v7.09L24 7.64V5.46c0-2.02-2.31-3.18-3.93-1.96z"/><path fill="#EA4335" d="M5.46 11.73V4.64L12 9.55l6.55-4.91v7.09L12 16.64z"/><path fill="#C5221F" d="M0 5.46v2.18l5.46 4.09V4.64L3.93 3.5C2.31 2.28 0 3.44 0 5.46z"/></svg>',
+    zinc:'<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="tvxzn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef3f8"/><stop offset=".45" stop-color="#9fb0c2"/><stop offset=".7" stop-color="#d7e0ea"/><stop offset="1" stop-color="#7d8ea3"/></linearGradient></defs>'+
+      '<path fill="url(#tvxzn)" stroke="#f5f8fb" stroke-width=".6" d="M12 1.5 21.1 6.75v10.5L12 22.5 2.9 17.25V6.75z"/><path fill="none" stroke="rgba(255,255,255,.75)" stroke-width=".5" d="M12 1.5v4.2M21.1 6.75l-3.6 2.1M21.1 17.25l-3.6-2.1M12 22.5v-4.2M2.9 17.25l3.6-2.1M2.9 6.75l3.6 2.1"/>'+
+      '<path fill="rgba(255,255,255,.18)" d="M12 5.7 17.5 8.85v6.3L12 18.3 6.5 15.15v-6.3z"/><text x="12" y="14.6" text-anchor="middle" font-family="Sora,sans-serif" font-size="7" font-weight="700" fill="#33414f">Zn</text></svg>',
+    arclite:LN('<path d="M4 18a8 8 0 0 1 16 0"/><path d="M8 18a4 4 0 0 1 8 0"/><path d="M12 6V3M6.3 8.3 4.2 6.2M17.7 8.3l2.1-2.1M2 18h20"/>'),
+    hamba:LN('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M5.5 18.5l2.1-2.1M16.4 7.6l2.1-2.1"/><circle cx="12" cy="12" r="6.2"/>'),
+    vortex:LN('<circle cx="14.6" cy="3.6" r="1.7"/><path d="M13.6 6.6 11.4 11l2.9 2.4-.9 4"/><path d="M8.6 8.9l2.9-1.6 2.7 2.3 2.6-.4"/><path d="M11.4 11l-2.6 3.1H5.6"/><path d="M2.2 6.5h3.2M1.6 9.4h3.4M2.6 12.3h2.4"/><path d="M2.5 21h19"/><path d="M7 21l1.3-1.3L9.6 21l-1.3 1.3zM16.4 21l1.3-1.3L19 21l-1.3 1.3z"/>'),
+    kaction:LN('<path d="M13.5 2.5 5 13.5h6l-1.5 8 8.5-11h-6z"/>'),
+    neuron:LN('<circle cx="12" cy="12" r="3"/><path d="M12 9V4.5M9.6 13.8 5.5 17.5M14.4 13.8l4.1 3.7M9.3 10.6 4.8 8.2M14.7 10.6l4.5-2.4"/><circle cx="12" cy="3.4" r="1.1"/><circle cx="4.6" cy="18.3" r="1.1"/><circle cx="19.4" cy="18.3" r="1.1"/><circle cx="3.8" cy="7.7" r="1.1"/><circle cx="20.2" cy="7.7" r="1.1"/>'),
+    gamekit:LN('<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8.5 8V5.5h7V8M3 13.5h18M10.5 12.5v2h3v-2"/>'),
+    ktag:LN('<path d="M3 11.6V3.5h8.1l9.4 9.4-8.1 8.1z"/><circle cx="7.5" cy="8" r="1.4"/>'),
+    ktask:LN('<circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12.5" cy="12" r="2"/><circle cx="19.5" cy="12" r="2"/><path d="M6.6 7.2l4.3 3.6M6.6 16.8l4.3-3.6M14.5 12h3"/>'),
+    save:LN('<path d="M4 4h12.5L20 7.5V20H4z"/><path d="M8 4v5h7.5V4M7.5 20v-6h9v6"/>'),
+    uif:LN('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M12 13h6M12 16h4"/>')};
+  window.TV_LINK_ICONS={linkedin:TVI.linkedin,x:TVI.x,github:TVI.github};
+  var REPO_I={Vortex:'vortex',KAction:'kaction',Neuron:'neuron',GameKit:'gamekit',KTagSystem:'ktag',KTaskGraph:'ktask',KSaveDataManager:'save',UIF:'uif'};
+  function stackI(t){return /arclite/i.test(t)?TVI.arclite:/zinc/i.test(t)?TVI.zinc:/hamba/i.test(t)?TVI.hamba:''}
+  // Company logos (Arclite from its Google Play developer page, Hamba Games from hamba.games), saved in media/brand.
+  function stackLogo(t){return /arclite/i.test(t)?'media/brand/arclite-cut.webp'+MV:/hamba/i.test(t)?'media/brand/hamba-cut.webp'+MV:''}
+  var SI={design:'puzzle',tech:'layers',brand:'megaphone',casual:'phone',pc:'pcconsole',xr:'vr',proto:'flask'};
+  var SEC_NAME={pc:'PC / console games'};
+  var CNT={brand:1,casual:1,xr:1,proto:1},techSec=null;
+  ['design','tech','brand','casual','pc','xr','proto'].forEach(function(id){var sec=PF.sectors.filter(function(x){return x.id===id})[0],l=(credOrd[id]||[]).filter(vis);
+    if(sec&&l.length){var its=l.map(function(w){var it=proj(w.title,sub(w.role,w.studio,w.year));if(!it.thumb)it.icon=SI[id];return it});
+      var nm=SEC_NAME[id]||sec.label,cat={label:CNT[id]?cnt(nm,its):nm,icon:SI[id],items:its};X.push(cat);
+      // Many more prototypes were built than are shown (owner, round 10): say these are hand-picked.
+      if(id==='proto')cat.note='A hand-picked selection. Many more prototypes were built; only my picks are shown here.';if(id==='tech')techSec=cat}});
+  var withI=function(it,svg,logo){if(!it.thumb&&logo){it.thumb=logo;it.logo='bare'}else if(!it.thumb&&svg)it.svg=svg;return it};
+  var techItems=(PF.stacks.map(function(t){return withI(byTitle[t.title]?proj(t.title,t.soon?'Coming soon':sub(t.where,t.when)):{title:t.title,sub:t.soon?'Coming soon':sub(t.where,t.when),icon:'cpu',detail:{k:'stk',s:t}},stackI(t.title),stackLogo(t.title))})
+    .concat(PF.repos.map(function(r){return withI(byTitle[r.name]?proj(r.name,r.what):{title:r.name,sub:r.what,icon:'code',detail:{k:'repo',r:r.name}},TVI[REPO_I[r.name]])})));
+  // "Tech" and "Tech stacks & tools" read as the same thing (owner, round 8): one section, stacks and libraries first, then the rest.
+  if(techSec){var seen={};techItems.forEach(function(it){seen[it.title]=1});techSec.items=techItems.concat(techSec.items.filter(function(it){return !seen[it.title]}))}
+  else X.push({label:'Tech stacks & tools',icon:'layers',items:techItems});
+  // Email opens the visitor's mail app (mailto) without leaving the page; the others open the profile in a new tab (owner, 2026-12-19).
+  var C=PF.contact;X.push({label:'Contact',icon:'mail',items:[{title:'Email',sub:C.email,svg:TVI.gmail,href:'mailto:'+C.email},
+    (C.whatsapp?{title:'WhatsApp',sub:C.whatsapp,svg:TVI.whatsapp,href:'https://wa.me/'+C.whatsapp.replace(/\D/g,'')}:null),{title:'LinkedIn',sub:C.linkedin,svg:TVI.linkedin,href:'https://'+C.linkedin},
+    {title:'GitHub',sub:C.github,svg:TVI.github,href:'https://'+C.github},{title:'X',sub:C.twitter,svg:TVI.x,href:'https://'+C.twitter}].filter(Boolean)});
+  PF.tvx=X;
+  // The detail screen: a thumbnail and facts on the left, the full text (and media) on the right, scrollable.
+  function th(src,vid){return '<div class="th">'+(vid?'<video src="'+vid+'" poster="'+(src||'')+'" muted loop playsinline autoplay></video>':'<img src="'+src+'" alt="">')+'</div>'}
+  function ic(n){return '<div class="th ic">'+TVX.icon(n)+'</div>'}
+  // Plain-words summaries of the open-source libraries that have no project page, from their GitHub READMEs (TV mode, 2026-12-19).
+  var REPO_TXT={
+    Neuron:['A Unity library for game AI: how enemies, companions and other characters think and act. Their behaviours are put together from small reusable pieces and set up in the editor, instead of being written from scratch each time. An early-stage prototype.',['Game AI','Reusable behaviours','Editor setup','Unity · C#']],
+    GameKit:['A ready-made starting point for new Unity games, from hyper-casual to mid-core. A new project starts with the usual groundwork already in place, so a team can spend its first days on the game itself.',['Project template','Mobile games','Unity · C#']],
+    KTagSystem:['Tags that can sit inside other tags, for Unity games. A game can ask a simple question such as "is this a kind of cow?" and get yes for a sahiwal or a wagyu too, which keeps the rules for items, enemies and abilities short and easy to change.',['Gameplay tags','Data design','Unity · C#']],
+    KTaskGraph:['A way to run game steps one after another or side by side in Unity, and to group them into bigger steps. Sequences such as tutorials, cutscenes and loading flows stay readable and easy to change.',['Async tasks','Game flow','Unity · C#']],
+    KSaveDataManager:['Saves and loads game data in Unity, from simple settings to complex player progress, on the device or in the cloud, with encryption. An early-stage prototype.',['Save system','Cloud save','Encryption','Unity · C#']],
+    UIF:['A way to build and manage large game menus in Unity the way web pages are built. Screens, pop-ups and navigation stay organised even as the game\'s menus grow.',['UI framework','Game menus','Unity · C#']]};
+  // Company logos for Journey's "About this chapter" (owner, round 10); two logos for a company that went by two names.
+  function rolePath(r,now){var parts=String(r||'').split(/\s*→\s*/);
+    if(parts.length<2)return '<div class="rpath one"><span>'+esc(r||'')+'</span>'+(now?'<em>Now</em>':'')+'</div>';
+    return '<div class="rpath">'+parts.map(function(x,i){return (i?'<i class="ra"><b></b></i>':'')+'<span'+(i===parts.length-1?' class="last"':'')+'>'+esc(x)+'</span>'}).join('')+(now?'<em>Now</em>':'')+'</div>'}
+  function facts(rows){return '<div class="facts">'+rows.filter(function(r){return r[1]}).map(function(r){return '<b>'+esc(r[0])+'</b>'+esc(r[1])}).join('')+'</div>'}
+  window.tvDetail=function(it){var d=it.detail;if(!d)return null;
+    if(d.k==='repo'){var rn=d.r,rp=PF.repos.filter(function(x){return x.name===rn})[0]||{},rt=REPO_TXT[rn]||[rp.what,[]],gurl='https://'+PF.contact.github+'/'+rn;
+      return {thumb:'<div class="th ic">'+(TVI[REPO_I[rn]]||TVX.icon('code'))+'</div>'+facts([['Type','Open source · GitHub'],['What',rp.what]])+'<div class="lk"><a href="'+gurl+'" target="_blank" rel="noopener">Open on GitHub</a></div>',
+        body:'<h2>'+esc(rn)+'</h2><div class="rl">Open-source library</div><p>'+esc(rt[0])+'</p><div class="tg">'+rt[1].map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div>'}}
+    if(d.k==='me'){var cj=cur;return {kind:'me',thumb:'<div class="th ring"><img src="media/profile/photo.webp" alt=""></div>'+facts([['Now',(cj.now||cj.role)],['At',cj.studio+' · since '+cj.span.split(' ')[0]],['In the industry','Since '+PF.career[0].span.split(' ')[0]]]),
+      body:'<h2>'+esc(PF.fullName)+'</h2><div class="rl">'+esc(PF.role)+'</div><p class="lead"><strong>'+esc(PF.lead)+'</strong> '+esc(PF.leadLine)+'</p><div class="tg">'+PF.roleLine.split(' · ').map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div>'+
+        '<div class="pcards">'+PF.pillars.map(function(p){return '<div class="pc"><div class="pci">'+TVX.icon(PIL_I[p.id]||'star')+'</div><h4>'+esc(p.label)+'</h4><p>'+esc(p.short)+'</p><ul>'+p.points.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>'}).join('')+'</div>'}}
+    if(d.k==='pil'){var p=d.p;return {kind:'pil',thumb:'<div class="th ic pil">'+TVX.icon(PIL_I[p.id]||'star')+'</div>',
+      body:'<h2>'+esc(p.label)+'</h2><p class="lead"><strong>'+esc(p.short)+'</strong></p><p>'+esc(p.line)+'</p><h4 class="cap">Highlights</h4><div class="ptiles">'+p.points.map(function(x){return '<div>'+esc(x)+'</div>'}).join('')+'</div>'+
+        (PIL_G[p.id]||[]).map(function(i){var o=PF.offer[i];return o?'<div class="pgrp"><h4 class="cap">'+esc(o.title)+'</h4><div class="pchips">'+splitList(o.line).map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div></div>':''}).join('')}}
+    if(d.k==='job'){var c=d.c,keys=c.keys||[c.studio],n=PF.allWork.filter(function(w){return vis(w)&&keys.indexOf(w.studio)>=0}).length;
+      var jo=window.JOB_LOGO[c.studio],lg=jo?jo.l:[];
+      var here=PF.allWork.filter(function(w){return vis(w)&&keys.indexOf(w.studio)>=0}),ft=(c.feature||[]).map(function(t){return byTitle[t]}).filter(vis),kp=ft.concat(here.filter(function(w){return ft.indexOf(w)<0})).slice(0,6);
+      return {kind:'job',thumb:(lg.length?'<div class="th jlogos n'+lg.length+'">'+lg.map(function(f){return '<span class="'+f[1]+'"><img src="media/brand/'+f[0]+'" alt=""></span>'}).join('<i></i>')+'</div>':ic('office'))+facts([['Dates',c.dates||c.span],['Projects here',String(n)]]),
+      body:'<h2>'+esc(c.studio)+'</h2>'+rolePath(c.role,c.current)+(c.note?'<div class="note">'+(jo&&jo.parent?'<img src="media/brand/'+jo.parent+'" alt="">':'')+esc(c.note)+'</div>':'')+'<p>'+esc(c.summary)+'</p>'+
+        '<h4 class="cap">What I did here</h4><div class="didg">'+c.did.map(function(x){return '<div>'+esc(x)+'</div>'}).join('')+'</div>'+
+        (kp.length?'<h4 class="cap">Key projects</h4><div class="kproj">'+kp.map(function(w){var ic2=iconOf(w.title);return '<div>'+(ic2?'<img src="'+ic2+'" alt="">':'<i>'+TVX.icon('chip')+'</i>')+'<span><b>'+esc(w.title)+'</b>'+esc(String(w.role||'').split(/[:;.]/)[0])+'</span></div>'}).join('')+'</div>':'')}}
+    if(d.k==='stk'){var s=d.s;return {thumb:ic('cpu')+facts([['Where',s.where],['When',s.when]]),
+      body:'<h2>'+esc(s.title)+'</h2><p>'+esc(s.line)+'</p><div class="tg">'+s.parts.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div>'}}
+    var t=d.t,w=byTitle[t];if(!w)return null;var m=MED[t]||{},sh=PF.shipped.filter(function(x){return x.title===t})[0]||{},f=workBy[t]||{},h='';
+    var lk=[];if(m.play)lk.push('<a href="https://play.google.com/store/apps/details?id='+m.play+'" target="_blank" rel="noopener">Google Play'+(sh.dl?' · '+sh.dl:'')+'</a>');
+    if(m.ios)lk.push('<a href="https://apps.apple.com/us/app/'+m.ios+'" target="_blank" rel="noopener">App Store</a>');
+    if(m.steam)lk.push('<a href="https://store.steampowered.com/app/'+m.steam+'/" target="_blank" rel="noopener">Steam</a>');
+    if(w.url)lk.push('<a href="'+w.url+'" target="_blank" rel="noopener">GitHub</a>');
+    var cv=m.shots?mdir(t)+'s'+((m.pick||[1])[0])+'.webp'+MV:coverOf(t);
+    var sl=stackLogo(t),si=stackI(t)||TVI[REPO_I[t]]||'';var left=(m.clip?th(cv,mdir(t)+'clip.mp4'+MV):cv?th(cv):sl?'<div class="th logo"><img src="'+sl+'" alt=""></div>':si?'<div class="th ic">'+si+'</div>':ic('pad'))+facts([/open source/i.test(w.studio||'')?['Type','Open source · GitHub']:['Studio',w.studio],['Client',w.client&&w.client!==w.studio?w.client:''],['When',/github/i.test(w.dates||'')?'':w.dates],['Genre',w.genre],['Players',sh.dl&&sh.dl!=='—'?sh.dl+' downloads'+(m.ratingsAll?' · '+m.ratingsAll:''):'']])+(lk.length?'<div class="lk">'+lk.join('')+'</div>':'');
+    h+='<h2>'+esc(t)+'</h2>'+(w.role?'<div class="rolebox"><b>My role</b>'+esc(w.role)+'</div>':'');
+    if(f.impact)h+='<div class="imp">'+esc(f.impact)+'</div>';
+    h+='<p>'+rich(w.desc||w.line||'')+'</p>';
+    if(w.arch)h+='<div class="arch">'+w.arch.map(function(l){return '<div class="ly"><b>'+esc(l.n)+'</b><div>'+l.p.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div></div>'}).join('')+'</div>';
+    if(w.pts)h+='<div class="pts">'+w.pts.map(function(g){return '<div><h4>'+esc(g.h)+'</h4><ul>'+g.i.map(function(x){return '<li>'+rich(x)+'</li>'}).join('')+'</ul></div>'}).join('')+'</div>';
+    if(w.tech)h+='<div class="tg">'+w.tech.split(' · ').map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div>';
+    var pk=m.pick||[];if(m.shots&&!pk.length)for(var i=1;i<=m.shots;i++)pk.push(i);
+    if(pk.length)h+='<div class="sh3'+(m.land?' land':'')+'">'+pk.map(function(i){return '<img loading="lazy" src="'+mdir(t)+'s'+i+'.webp'+MV+'" alt="'+esc(t)+' screenshot '+i+'">'}).join('')+'</div>';
+    h+=videosOf(t,m);
+    return {thumb:left,body:h}};
+  window.openP=openP})();
+
+// Tech stacks I build
+$('stk').innerHTML=PF.stacks.map(function(s){return '<div class="sk rev'+(s.soon?' soon':'')+'" data-open="'+esc(s.title)+'" data-t="'+slug(s.title)+'"><div class="cap">'+(s.soon?'Upcoming<span class="bdg">Coming soon</span>':esc(s.where)+' · '+esc(s.when))+'</div><h3>'+esc(s.title)+'</h3><p>'+esc(s.line)+'</p><div class="tg">'+s.parts.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div></div>'}).join('');
+// Education & certifications: off for visitors unless PF.learning.show; the owner always sees it.
+(function(){var L=PF.learning;if(!L||!(L.show||OWNER))return;$('sec-learn').hidden=false;$('navlearn').hidden=false;
+  if(!L.show)$('learnr').innerHTML='<span class="chk">hidden from visitors</span> set learning.show to true to publish';
+  var col=function(cap,items){return items.length?'<div class="lst"><div class="cap">'+cap+'</div><ul>'+items.join('')+'</ul></div>':''};
+  $('learn').innerHTML=col('Education',L.education.map(function(e){return '<li><b>'+esc(e.what)+'</b><span>'+esc(e.school)+' · '+esc(e.when)+'</span>'+(e.note?'<small>'+esc(e.note)+'</small>':'')+'</li>'}))
+    +col('Certifications',L.certs.map(function(c){return '<li><b>'+esc(c.name)+'</b><span>'+esc(c.by)+' · '+esc(c.when)+'</span></li>'}))
+    +col('Courses',(L.courses||[]).map(function(c){return '<li><b>'+esc(c.name)+'</b><span>'+esc(c.by||'')+(c.when?' · '+esc(c.when):'')+'</span></li>'}))})();
+var gh='https://'+PF.contact.github;
+$('repos').innerHTML=PF.repos.map(function(r){var w=byTitle[r.name];return '<li'+(w?' data-open="'+esc(r.name)+'"':'')+' data-t="'+slug(r.name)+'">'+(w?'<b>'+esc(r.name)+'</b>':'<a href="'+gh+'/'+r.name+'" target="_blank" rel="noopener"><b>'+esc(r.name)+'</b></a>')+'<span>'+esc(r.what)+'</span></li>'}).join('');
+$('ghall').href=gh+'?tab=repositories';
+
+// What I bring to a studio
+$('offer').innerHTML=PF.offer.map(function(o){return '<div class="of rev">'+(ICON[o.icon]||'')+'<h3>'+esc(o.title)+'</h3><p>'+esc(o.line)+'</p></div>'}).join('');
+
+// In the workshop: latest LinkedIn posts
+$('posts').innerHTML=PF.posts.map(function(p){return '<li><a href="'+p.url+'" target="_blank" rel="noopener"><b>'+esc(p.title)+'</b><span>'+esc(p.kind)+' · '+esc(p.when)+'</span></a></li>'}).join('');
+$('postsall').href=PF.postsAll;
+
+// Contact
+$('mailtx').textContent=PF.contact.email;$('mail').href='mailto:'+PF.contact.email;
+$('mcopy').addEventListener('click',function(){var b=this;function ok(){b.textContent='Copied ✓';setTimeout(function(){b.textContent='Copy'},1800)}
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(PF.contact.email).then(ok);else{var t=document.createElement('textarea');t.value=PF.contact.email;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();ok()}});
+$('links').innerHTML='<a href="https://'+PF.contact.github+'">GitHub</a><a href="https://'+PF.contact.linkedin+'">LinkedIn</a>'+(PF.contact.twitter?'<a href="https://'+PF.contact.twitter+'">X (Twitter)</a>':'')+(PF.contact.whatsapp?'<a href="https://wa.me/'+PF.contact.whatsapp.replace(/\D/g,'')+'" target="_blank" rel="noopener">WhatsApp</a>':'')+'<span>'+PF.location+'</span>';
+$('fl').textContent='© '+PF.fullName+' · '+PF.location;
+$('fr').textContent=PF.roleLine;
+
+render(false);
+
+// Lazy images (owner, 2026-12-19): card covers and icons load only when they come near the screen, not all on page open.
+// Runs in the same task as the render, before the browser fetches anything; a MutationObserver covers later re-renders.
+var bgIO=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.style.backgroundImage=e.target.dataset.bg;bgIO.unobserve(e.target)}})},{rootMargin:'400px 0px'});
+function lazyBg(root){if(!root.querySelectorAll)return;var l=[].slice.call(root.querySelectorAll('[style*="background-image"]'));if(root.matches&&root.matches('[style*="background-image"]'))l.push(root);
+  l.forEach(function(el){if(el.closest('#dlg'))return;var u=el.style.backgroundImage;if(!u||u==='none'||u.indexOf('url(')<0)return;el.dataset.bg=u;el.style.backgroundImage='';bgIO.observe(el)})}
+lazyBg(document.body);
+new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(lazyBg)})}).observe(document.body,{childList:true,subtree:true});
+
+// Scroll reveal + header line + nav highlight
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});
+document.querySelectorAll('.rev').forEach(function(el){io.observe(el)});
+var secs=['sec-for','sec-games','sec-shipped','sec-bring','sec-journey','sec-list','sec-stack','sec-learn','sec-contact'];
+function onScroll(){$('hdr').classList.toggle('sc',scrollY>10);var on='';secs.forEach(function(id){var el=$(id);if(el&&!el.hidden&&el.offsetParent!==null&&el.getBoundingClientRect().top<innerHeight*.4)on=id});if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)on='sec-contact';document.querySelectorAll('nav a').forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+on)})}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+// Deep links: ?for=<tab> opens that tab and scrolls to it; #section scrolls there once the page is built.
+(function(){var h=location.hash,t=null;try{t=h&&document.querySelector(h)}catch(e){}
+  if(!t&&q&&curA===q)h='#sec-for';else if(!t)return;
+  if('scrollRestoration' in history)history.scrollRestoration='manual';
+  function go(){var el=document.querySelector(h);if(!el)return;reveal(el);el.querySelectorAll('.rev').forEach(function(r){r.classList.add('in')});el.scrollIntoView({block:'start'});onScroll()}
+  if(document.readyState==='complete')go();else addEventListener('load',go)})();
+document.querySelectorAll('nav a').forEach(function(a){a.setAttribute('data-jump',a.getAttribute('href'))});
+// Deep links and static renders: show everything.
+if(location.hash||/[?&]static=1/.test(location.search))document.querySelectorAll('.rev').forEach(function(el){el.classList.add('in')});
+TV.init();
+(function(){var n=document.querySelector('#hdr nav');if(!n)return;var h=document.getElementById('hdr');function o(){return n.scrollWidth>n.clientWidth+1}function f(){var as=n.querySelectorAll('a');as.forEach(function(a){a.style.fontSize='';a.style.letterSpacing='';a.style.paddingLeft=a.style.paddingRight=''});n.classList.remove('ov');h.classList.remove('tight');if(o())h.classList.add('tight');var k=0;while(o()&&k<8){k++;as.forEach(function(a){var cs=getComputedStyle(a);a.style.letterSpacing=Math.max(.4,parseFloat(cs.letterSpacing)-.2)+'px';a.style.paddingLeft=a.style.paddingRight=Math.max(5,parseFloat(cs.paddingLeft)-.5)+'px';if(k>4)a.style.fontSize=Math.max(10,parseFloat(cs.fontSize)-.25)+'px'})}n.classList.toggle('ov',o())}addEventListener('resize',f);f();setTimeout(f,800);if(window.I18N)I18N.onChange(function(){setTimeout(f,0)})})();
+// ---------- Phone preview (owner, 2026-12-20): press O and P together on a PC to see the site in a phone-sized frame.
+// The phone layout is still being designed: the frame shows the draft options (phone/a.html, b.html, c.html) and the
+// current site at phone width. O + P again, or Esc, closes it. Nothing here runs on phones.
+(function(){
+  var down={},box=null,frame=null,PAGES=[['Phone page','phone/a.html'],['Web view at phone width','pc.html?mode=web&inframe=1']];
+  if(window.self!==window.top)return; // not inside its own frame
+  function size(){if(!box)return;var ph=box.querySelector('.pp-phone'),sc=Math.min(1,(innerHeight-120)/860,(innerWidth-40)/406);ph.style.transform='scale('+sc+')'}
+  function load(i){frame.src=PAGES[i][1];[].forEach.call(box.querySelectorAll('.pp-tabs button'),function(b,j){b.classList.toggle('on',j===i)});try{localStorage.setItem('pf.ppAt',i)}catch(e){}}
+  function open(){
+    if(!box){box=document.createElement('div');box.className='pp';
+      box.innerHTML='<style>.pp{position:fixed;inset:0;z-index:5000;background:rgba(6,10,22,.86);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:500 13px/1 Sora,system-ui,sans-serif;color:#fff}'+
+        '.pp-tabs{display:flex;gap:8px;align-items:center}.pp-tabs button{font:inherit;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:8px 14px;cursor:pointer}'+
+        '.pp-tabs button.on{background:#fff;color:#0b1530}.pp-tabs .x{margin-left:10px}.pp-note{opacity:.6;font-size:11px;letter-spacing:.04em}'+
+        '.pp-phone{width:406px;height:860px;border-radius:52px;background:#0b0b0f;padding:8px;box-shadow:0 0 0 2px #2a2d36,0 30px 80px rgba(0,0,0,.6);transform-origin:top center;flex:none}'+
+        '.pp-phone iframe{width:390px;height:844px;border:0;border-radius:44px;background:#fff;display:block}</style>'+
+        '<div class="pp-tabs">'+PAGES.map(function(p,i){return '<button type="button" data-i="'+i+'">'+p[0]+'</button>'}).join('')+'<button type="button" class="x" aria-label="Close">✕</button></div>'+
+        '<div class="pp-phone"><iframe title="Phone preview"></iframe></div><div class="pp-note">Phone preview · 390 × 844 · O + P or Esc to close</div>';
+      document.body.appendChild(box);frame=box.querySelector('iframe');
+      box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;e.stopPropagation();if(b.classList.contains('x'))close();else load(+b.getAttribute('data-i'))});
+      addEventListener('resize',size)}
+    box.style.display='flex';var at=0;try{at=+localStorage.getItem('pf.ppAt')||0}catch(e){}load(Math.min(at,PAGES.length-1));size()}
+  function close(){if(box){box.style.display='none';frame.src='about:blank'}}
+  function isOpen(){return box&&box.style.display!=='none'}
+  addEventListener('keydown',function(e){
+    var t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
+    var k=(e.key||'').toLowerCase();
+    if(isOpen()&&k==='escape'){e.preventDefault();e.stopPropagation();close();return}
+    if(k!=='o'&&k!=='p')return;down[k]=true;
+    if(down.o&&down.p&&!e.repeat){e.preventDefault();e.stopPropagation();down={};if(isOpen())close();else open()}
+  },true);
+  addEventListener('keyup',function(e){delete down[(e.key||'').toLowerCase()]},true);
+  addEventListener('blur',function(){down={}});
+})();
+</script>
+</body></html>

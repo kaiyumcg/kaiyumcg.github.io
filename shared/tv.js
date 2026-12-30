@@ -2,17 +2,19 @@
 // Any [data-tv-toggle], or L3 + R3 on a gamepad, switches web <-> TV; [data-tv-label] shows the destination ("TV" in web, "Web" in TV).
 // On a phone the XMB is never shown: the same button reads "Play" and opens the phone game view
 // (window.PhoneView.open), once one is chosen.
-// Mode comes from ?mode=tv|web, then the saved choice, then web. Saved per device.
+// First view comes from the device, on every visit (owner, 2026-12-30): PC and tablet open in web, a TV or a console opens in TV.
+// Switching lasts for the current visit only; it is not saved. ?mode=tv|web overrides, for testing.
 (function () {
   var overlay = null, xmb = null;
   var phoneMq = window.matchMedia('(max-width: 600px)');
-  // Device kinds: a smart TV and a game console open in TV mode; PC and tablet open in web. A smart TV may switch to
-  // web too (owner, round 14) and comes back with the TV button in the web top bar.
+  // Device kinds: a smart TV and a game console open in TV mode; PC and tablet open in web. A smart TV
+  // always stays in TV mode (owner, 2026-12-30); a console may switch to web.
   var TV_RE = /SmartTV|SMART-TV|Tizen|Web0S|webOS|NetCast|BRAVIA|HbbTV|Android TV|GoogleTV|AFT[A-Z]|CrKey|Roku|VIDAA|Viera|AQUOS/i;
   var CONSOLE_RE = /PlayStation|Xbox|Nintendo/i;
   function isTVDevice() { return TV_RE.test(navigator.userAgent) && !CONSOLE_RE.test(navigator.userAgent); }
   function isConsole() { return CONSOLE_RE.test(navigator.userAgent); }
   function isPhone() {
+    if (isTVDevice()) return false; // many Android TVs report a 960x540 screen
     var coarse = window.matchMedia('(pointer: coarse)').matches;
     return phoneMq.matches || (coarse && Math.min(screen.width, screen.height) < 600);
   }
@@ -44,10 +46,16 @@
     XMB.setTheme(document.documentElement.getAttribute('data-theme') || 'day', false); // refresh labels
     // PS3-style XMB (shared/tvx.js). Everything opens inside TV mode; only the Web/TV toggle leaves it (owner, 2026-12-19).
     // Profile (the first category) is selected when TV mode opens.
-    xmb = TVX.mount(overlay.querySelector('.tv-xmb'), PF.tvx || [], {
+    var tvOnly = isTVDevice(), menu = PF.tvx || [];
+    if (tvOnly) { // no way out to the web view on a TV
+      menu.forEach(function (c) { if (c.items) c.items = c.items.filter(function (it) { return it.action !== 'web'; }); });
+      overlay.querySelector('[data-stat="view"]').remove();
+    }
+    xmb = TVX.mount(overlay.querySelector('.tv-xmb'), menu, {
+      noWeb: tvOnly,
       detail: window.tvDetail,
       theme: function () { XMB.toggleTheme(); },
-      web: function () { setMode('web', true); },
+      web: function () { setMode('web'); },
       // Secret message: TV mode on every device but a TV (no sticks there).
       noSecret: isTVDevice(),
       secretItem: { title: 'Read secret message', sub: 'Unlocked with L3 + R3', icon: 'key', action: 'secret' },
@@ -91,7 +99,7 @@
     bootT.push(setTimeout(bootEnd, 3900));                                              // XMB fades in
   }
 
-  function setMode(m, save) {
+  function setMode(m) {
     if (m === 'tv' && isPhone()) m = 'web'; // no XMB on phones
     if (m === 'tv' && !overlay) build();
     document.documentElement.setAttribute('data-mode', m);
@@ -120,27 +128,26 @@
     });
     labels(m);
     document.documentElement.style.overflow = m === 'tv' ? 'hidden' : '';
-    if (save) { try { localStorage.setItem('pf.mode', m); } catch (e) {} }
   }
 
   function initTV() {
     var m = null, q = /[?&]mode=(tv|web)/.exec(location.search);
     if (q) m = q[1];
-    if (!m) { try { m = localStorage.getItem('pf.mode'); } catch (e) {} }
+    try { localStorage.removeItem('pf.mode'); } catch (e) {} // choice saved by older versions
     if (!m && isConsole()) m = 'tv';      // a game console opens in TV mode
     if (!m && isTVDevice()) m = 'tv';     // a smart TV opens in TV mode
-    setMode(m === 'tv' ? 'tv' : 'web', false);
+    setMode(m === 'tv' ? 'tv' : 'web');
     document.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-tv-toggle]');
       if (!b) return;
       e.preventDefault();
       if (isPhone()) { if (window.PhoneView && PhoneView.open) PhoneView.open(); return; }
-      setMode(document.documentElement.getAttribute('data-mode') === 'tv' ? 'web' : 'tv', true);
+      setMode(document.documentElement.getAttribute('data-mode') === 'tv' ? 'web' : 'tv');
     });
     // A phone-sized window (or a tablet turned into one) always falls back to the web view.
     window.addEventListener('resize', function () {
       var cur = document.documentElement.getAttribute('data-mode');
-      if (cur === 'tv' && isPhone()) setMode('web', false); else labels(cur);
+      if (cur === 'tv' && isPhone()) setMode('web'); else labels(cur);
     });
     // Gamepad: pressing both sticks in (L3 + R3) switches web <-> TV, on PlayStation and Xbox pads alike
     // (standard mapping: buttons 10 and 11). Polled every frame while a pad is connected.
@@ -150,7 +157,7 @@
       for (var i = 0; i < pads.length; i++) if (pads[i]) { p = pads[i]; break; }
       if (!p) { polling = false; return; }
       var both = p.buttons[10] && p.buttons[10].pressed && p.buttons[11] && p.buttons[11].pressed;
-      if (both && !chord && !isPhone()) setMode(document.documentElement.getAttribute('data-mode') === 'tv' ? 'web' : 'tv', true);
+      if (both && !chord && !isPhone()) setMode(document.documentElement.getAttribute('data-mode') === 'tv' ? 'web' : 'tv');
       chord = both;
       requestAnimationFrame(pollPad);
     }
@@ -175,7 +182,7 @@
     function askSel(i) { askAt = i; [].forEach.call(ask.querySelectorAll('button'), function (b, j) { b.classList.toggle('on', j === i); }); }
     function askDone(yes) {
       if (!ask) return; try { ask.close(); } catch (e) {} ask.remove(); ask = null;
-      if (yes) { var d = document.querySelector('dialog[open]'); if (d) { try { d.close(); } catch (e) {} document.documentElement.classList.remove('lock'); } setMode('tv', true); }
+      if (yes) { var d = document.querySelector('dialog[open]'); if (d) { try { d.close(); } catch (e) {} document.documentElement.classList.remove('lock'); } setMode('tv'); }
     }
     document.addEventListener('keydown', function (e) {
       if (!ask) return;

@@ -2,12 +2,12 @@
 // Any [data-tv-toggle], or L3 + R3 on a gamepad, switches web <-> TV; [data-tv-label] shows the destination ("TV" in web, "Web" in TV).
 // On a phone the XMB is never shown: the same button reads "Play" and opens the phone game view
 // (window.PhoneView.open), once one is chosen.
-// First view comes from the device, on every visit (owner, 2026-12-30): PC and tablet open in web, a TV or a console opens in TV.
+// First view comes from the device, on every visit (owner, 2026-12-30): a PC opens in web, a tablet gets the phone page (index.html), a TV or a console opens in TV.
 // Switching lasts for the current visit only; it is not saved. ?mode=tv|web overrides, for testing.
 (function () {
   var overlay = null, xmb = null;
   var phoneMq = window.matchMedia('(max-width: 600px)');
-  // Device kinds: a smart TV and a game console open in TV mode; PC and tablet open in web. A smart TV
+  // Device kinds: a smart TV and a game console open in TV mode; a PC opens in web. A smart TV
   // always stays in TV mode (owner, 2026-12-30); a console may switch to web.
   var TV_RE = /SmartTV|SMART-TV|Tizen|Web0S|webOS|NetCast|BRAVIA|HbbTV|Android TV|GoogleTV|AFT[A-Z]|CrKey|Roku|VIDAA|Viera|AQUOS/i;
   var CONSOLE_RE = /PlayStation|Xbox|Nintendo/i;

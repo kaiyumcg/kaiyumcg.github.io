@@ -13,12 +13,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <script>
 // Device routing (owner, 2026-12-20): a TV or a game console gets the console menu (tv.js), a PC gets this web page,
-// and a phone goes to the phone page. ?mode=web or ?mode=tv keeps this page (for testing); the phone page never sends back.
+// and a phone or a tablet goes to the phone page (tablet: owner, 2026-12-30). ?mode=web or ?mode=tv keeps this page (for testing); the phone page never sends back.
 (function(){try{var u=navigator.userAgent,q=location.search;
   if(/[?&]mode=(web|tv)/.test(q)||window.self!==window.top)return;
   if(/SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|HbbTV|BRAVIA|AFT[A-Z]|CrKey|GoogleTV|Android TV|Roku|VIDAA|Viera|AQUOS|PlayStation|Xbox|Nintendo/i.test(u))return;
-  var coarse=matchMedia('(pointer: coarse)').matches,small=Math.min(screen.width,screen.height)<600;
-  if((coarse&&small)||(/iPhone|iPod|Android.+Mobile|Mobile.+Firefox|Windows Phone/i.test(u)&&small))location.replace('phone/a.html'+location.hash);
+  var coarse=matchMedia('(pointer: coarse)').matches,small=Math.min(screen.width,screen.height)<600,touch=navigator.maxTouchPoints>1;
+  // Tablets. iPads and many Samsung tablets call themselves a Mac or a Linux PC, so touch decides; a Windows touch laptop stays a PC.
+  var tablet=/iPad|Tablet;|Kindle|Silk\//i.test(u)||(touch&&/Android|Macintosh/i.test(u))||(touch&&coarse&&/X11; Linux/i.test(u)&&!/OculusBrowser/i.test(u)&&!matchMedia('(any-pointer: fine)').matches);
+  if(tablet||(coarse&&small)||(/iPhone|iPod|Android.+Mobile|Mobile.+Firefox|Windows Phone/i.test(u)&&small))location.replace('phone/a.html'+location.hash);
 }catch(e){}})();
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
